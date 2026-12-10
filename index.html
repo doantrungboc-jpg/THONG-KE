@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paying.xlsm Online - Quản Lý Tài Chính & Kế Hoạch</title>
+    <title>ĐOÀN THANH TRUNG - Quản Lý Tài Chính & Kế Hoạch</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -21,7 +21,6 @@
         .font-mono-log {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -36,7 +35,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #64748b;
         }
-        /* Vertical text for Bản Kê DANH MỤC column */
         .writing-vertical {
             writing-mode: vertical-rl;
             transform: rotate(180deg);
@@ -78,7 +76,6 @@
     <!-- Custom Modal: VAY / CHO VAY 3-Step Flow (Replaces VBA Worksheet_SelectionChange G1:J3) -->
     <div id="loan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-            <!-- Header matching Excel Amber/Gold VAY - CHO VAY -->
             <div id="loan-modal-header" class="bg-amber-400 px-6 py-4 flex items-center justify-between border-b border-amber-500">
                 <div>
                     <span id="loan-step-badge" class="inline-block px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-1">Bước 1/3</span>
@@ -225,6 +222,61 @@
         </div>
     </div>
 
+    <!-- Custom Modal: Bản Kê Month Cell Entry (Nhập số tiền thực tế & đánh dấu mua hàng theo tháng) -->
+    <div id="banke-cell-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <span id="banke-modal-month-badge" class="inline-block px-2 py-0.5 rounded-md bg-slate-900/80 text-emerald-300 text-[11px] font-bold uppercase tracking-wider mb-1">Tháng 1</span>
+                    <h3 class="text-base font-extrabold leading-snug" id="banke-modal-product-name">Tên sản phẩm</h3>
+                </div>
+                <button type="button" id="banke-modal-close" class="w-8 h-8 rounded-lg bg-emerald-700/60 hover:bg-emerald-700 text-white flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="banke-cell-form" class="p-5 space-y-4 text-sm">
+                <input type="hidden" id="banke-edit-calc-id">
+                <input type="hidden" id="banke-edit-month-key">
+
+                <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                    <span class="text-slate-600 font-medium">Giá tính toán dự kiến:</span>
+                    <span id="banke-modal-est-price" class="font-mono-log font-extrabold text-slate-900">0 k</span>
+                </div>
+
+                <div>
+                    <label for="banke-actual-amount" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Số tiền thực tế đã chi (k) — <span class="font-normal text-slate-500">Để trống hoặc 0 nếu chỉ đánh dấu tích (✓)</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="any" min="0" id="banke-actual-amount" placeholder="VD: 185" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-emerald-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        <button type="button" id="banke-fill-est-btn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap border border-slate-300 transition cursor-pointer" title="Lấy bằng giá tính toán">
+                            = Giá dự kiến
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="banke-actual-note" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Ghi chú lần mua (tùy chọn)
+                    </label>
+                    <input type="text" id="banke-actual-note" placeholder="VD: Mua Shopee săn sale, Mua tại Long Châu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" id="banke-clear-cell-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                        <i class="fa-solid fa-eraser mr-1"></i> Bỏ đánh dấu ô này
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="banke-modal-cancel" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">Hủy</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs cursor-pointer">
+                            <i class="fa-solid fa-check mr-1"></i> Lưu ô này
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Custom Modal: Supabase Room Settings -->
     <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
@@ -298,16 +350,20 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Paying.xlsm Online</h1>
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">ĐOÀN THANH TRUNG</h1>
                             <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                                 Đang kết nối Supabase...
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 hidden sm:block">Đồng bộ thời gian thực qua Supabase • Đơn vị tài chính: nghìn đồng (k)</p>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Đồng bộ thời gian thực • Đơn vị tài chính: nghìn đồng (k)</p>
                     </div>
                 </div>
 
+                <!-- Right Actions: Sound Toggle, Room Config, Share Link, Export Excel/JSON -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="btn-toggle-sound" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer" title="Bật / Tắt hiệu ứng âm thanh">
+                        <i id="sound-toggle-icon" class="fa-solid fa-volume-high"></i>
                 <!-- Right Actions: Room Config, Share Link, Export Excel/JSON -->
                 <div class="flex items-center gap-2 flex-wrap">
                     <button id="btn-open-db-config" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer" title="Cấu hình phòng đồng bộ Supabase">
@@ -399,7 +455,6 @@
                 <!-- LEFT AREA (Cols A:E): Bảng Quỹ & Mục tiêu + LỊCH SỬ QUỸ -->
                 <div class="lg:col-span-6 space-y-4">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <!-- Top Banner matching Excel Row 1 -->
                         <div class="bg-amber-400 px-4 py-3 flex items-center justify-between border-b border-amber-500">
                             <div class="flex items-center gap-2">
                                 <span class="font-extrabold text-slate-950 text-sm sm:text-base">Đơn vị chung: nghìn đồng (k)</span>
@@ -409,7 +464,6 @@
                             </button>
                         </div>
 
-                        <!-- Funds Table (Columns: Mục quỹ | Hiện có | Gửi thêm | Lấy đi | Mục tiêu) -->
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
@@ -451,7 +505,6 @@
                 <!-- RIGHT AREA (Cols G:J): VAY / CHO VAY + LỊCH SỬ + TỔNG + Tổng hợp công nợ -->
                 <div class="lg:col-span-6 space-y-4">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-4">
-                        <!-- Big Yellow-Orange Buttons matching Excel G1:H3 & I1:J3 -->
                         <div class="grid grid-cols-2 gap-3">
                             <button id="btn-trigger-vay" class="group relative py-5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] border-2 border-slate-900 shadow-sm transition flex flex-col items-center justify-center cursor-pointer">
                                 <span class="text-2xl sm:text-3xl font-black text-slate-950 tracking-wider">VAY</span>
@@ -488,7 +541,7 @@
                             </div>
                         </div>
 
-                        <!-- Smart Debt Summary by Person (Tiện ích đối chiếu công nợ bạn bè) -->
+                        <!-- Smart Debt Summary by Person -->
                         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
                             <div class="flex items-center justify-between mb-2.5">
                                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
@@ -510,7 +563,6 @@
         <!-- TAB 2: TÍNH TOÁN (Chi phí bắt buộc & Tối ưu sản phẩm)                 -->
         <!-- ===================================================================== -->
         <section id="tab-tinh-toan" class="tab-panel hidden space-y-6">
-            <!-- Top Summary Metrics Bar (Hàng tháng 2200, Vệ sinh 16.68%, Dinh dưỡng 16.36%, Còn dư) -->
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
                     <div class="flex items-center justify-between">
@@ -549,7 +601,6 @@
                 </div>
             </div>
 
-            <!-- Main Table matching Sheet "Tính toán" -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -602,11 +653,11 @@
                 <div class="p-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Bản Kê Danh Mục Sản Phẩm & Lịch Sử Mua/Dùng Theo Thời Gian</h2>
-                        <p class="text-xs text-slate-500">Danh sách sản phẩm tự động liên kết với tab Tính toán. Bấm vào các ô Tháng (T1 - T12) để đánh dấu hoặc ghi chú lần mua sắm.</p>
+                        <p class="text-xs text-slate-500">Bấm vào các ô Tháng (T1 - T12) để đánh dấu đã mua và nhập <strong>số tiền thực tế (k)</strong> đã chi.</p>
                     </div>
-                    <div class="flex items-center gap-2 text-xs">
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">
-                            <i class="fa-solid fa-check"></i> Đã mua / Đang dùng
+                            <i class="fa-solid fa-check"></i> Đã mua / Số tiền thực tế (k)
                         </span>
                     </div>
                 </div>
@@ -619,23 +670,23 @@
                                 <th class="py-3 px-3 bg-red-600 text-white font-bold text-right border-r border-red-500 whitespace-nowrap">Giá tính toán</th>
                                 <th class="py-3 px-3 bg-red-600 text-white font-bold text-center border-r border-red-500 whitespace-nowrap">Thời gian</th>
                                 <th class="py-3 px-2 bg-emerald-600 text-white font-black text-center w-9">DM</th>
-                                <th colspan="12" class="py-2 px-3 bg-red-600 text-white font-bold text-center tracking-wider uppercase">Thời gian theo dõi (Tháng 1 → Tháng 12)</th>
+                                <th colspan="12" class="py-2 px-3 bg-red-600 text-white font-bold text-center tracking-wider uppercase">Thời gian theo dõi & Số tiền thực tế (Tháng 1 → Tháng 12)</th>
                             </tr>
                             <tr class="bg-slate-100 border-b border-slate-300 text-[11px] font-bold text-slate-700">
                                 <th colspan="3" class="py-1.5 px-3.5 text-slate-500 font-normal">Đồng bộ tự động từ Sheet Tính toán</th>
                                 <th class="bg-emerald-600"></th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T1</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T2</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T3</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T4</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T5</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T6</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T7</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T8</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T9</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T10</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T11</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T12</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T1</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T2</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T3</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T4</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T5</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T6</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T7</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T8</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T9</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T10</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T11</th>
+                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[56px]">T12</th>
                             </tr>
                         </thead>
                         <tbody id="banke-tbody" class="divide-y divide-slate-200">
@@ -744,7 +795,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-3.5 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div>Hệ thống <strong>Paying.xlsm Online</strong> — Đồng bộ tự động đa thiết bị qua Supabase</div>
+            <div>Hệ thống <strong>ĐOÀN THANH TRUNG</strong> — Đồng bộ tự động đa thiết bị qua Supabase</div>
             <div class="flex items-center gap-3">
                 <button id="btn-manual-sync" class="text-emerald-700 hover:underline font-bold cursor-pointer">
                     <i class="fa-solid fa-rotate mr-1"></i>Đồng bộ ngay
@@ -788,7 +839,7 @@
                 { id: 'll2', person: 'Nguyen Duc Nghia', amount: 35, reason: 'Chua tra xong', timestamp: '08/12 09:07', text: '[08/12 09:07] Nguyen Duc Nghia: +35 (Chua tra xong)' },
                 { id: 'll3', person: 'Dinh Manh Thuong', amount: -300, reason: '20/11', timestamp: '08/12 09:07', text: '[08/12 09:07] Dinh Manh Thuong: -300 (20/11)' },
                 { id: 'll4', person: 'Vo Van Thang', amount: -15, reason: 'Coca + Mi goi', timestamp: '04/12 15:37', text: '[04/12 15:37] Vo Van Thang: -15 (Coca + Mi goi)' },
-                { id: 'll5', person: 'Dinh Minh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', timestamp: '03/12 15:39', text: '[03/12 15:39] Dinh Minh Thuong: -300 (Tieng Nga chua tra xong)' }
+                { id: 'll5', person: 'Dinh Manh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', timestamp: '03/12 15:39', text: '[03/12 15:39] Dinh Manh Thuong: -300 (Tieng Nga chua tra xong)' }
             ],
             monthlyBudget: 2200,
             calcItems: [
@@ -873,7 +924,6 @@
             return Number.isInteger(num) ? num.toLocaleString('en-US') : num.toFixed(2);
         }
 
-        // Exact VBA timestamp format: [dd/mm HH:mm]
         function getVbaTimestamp() {
             const now = new Date();
             const dd = String(now.getDate()).padStart(2, '0');
@@ -931,63 +981,6 @@
             });
         }
 
-        function applyStateData(remote) {
-            if (!remote || typeof remote !== 'object') return;
-            appState = {
-                funds: Array.isArray(remote.funds) ? remote.funds : structuredClone(DEFAULT_STATE.funds),
-                fundLogs: Array.isArray(remote.fundLogs) ? remote.fundLogs : structuredClone(DEFAULT_STATE.fundLogs),
-                loanLogs: Array.isArray(remote.loanLogs) ? remote.loanLogs : structuredClone(DEFAULT_STATE.loanLogs),
-                monthlyBudget: remote.monthlyBudget ?? DEFAULT_STATE.monthlyBudget,
-                calcItems: Array.isArray(remote.calcItems) ? remote.calcItems : structuredClone(DEFAULT_STATE.calcItems),
-                runningMilestones: Array.isArray(remote.runningMilestones) ? remote.runningMilestones : structuredClone(DEFAULT_STATE.runningMilestones),
-                workouts: Array.isArray(remote.workouts) ? remote.workouts : structuredClone(DEFAULT_STATE.workouts),
-                updatedAt: remote.updatedAt || Date.now()
-            };
-        }
-
-        function saveLocalState() {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.warn('Could not save local state:', e);
-            }
-        }
-
-        function loadLocalState() {
-            try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (raw) {
-                    applyStateData(JSON.parse(raw));
-                }
-            } catch (e) {
-                console.warn('Could not load local state:', e);
-            }
-        }
-
-        // Persist entire state to Supabase so all clients stay 100% synced
-        async function saveStateToCloud() {
-            appState.updatedAt = Date.now();
-            saveLocalState();
-
-            if (!supabaseClient || isApplyingRemoteState) return;
-            try {
-                const { error } = await supabaseClient
-                    .from('paying_rooms')
-                    .upsert(
-                        {
-                            room_id: activeRoomId,
-                            state: appState,
-                            updated_at: new Date().toISOString()
-                        },
-                        { onConflict: 'room_id' }
-                    );
-                if (error) throw error;
-            } catch (err) {
-                console.error('Supabase sync error:', err);
-                showToast('Lỗi đồng bộ đám mây: ' + (err.message || JSON.stringify(err)), 'error');
-            }
-        }
-
         // =========================================================================
         // 3. TAB NAVIGATION LOGIC
         // =========================================================================
@@ -1014,7 +1007,7 @@
         // 4. TAB 1 RENDERING & VBA LOGIC ("THỐNG KÊ")
         // =========================================================================
         function renderTabThongKe() {
-            // 4.1 Render Funds Table (A1:E4)
+            // 5.1 Render Funds Table (A1:E4)
             const fundsTbody = document.getElementById('funds-tbody');
             fundsTbody.innerHTML = appState.funds.map(f => {
                 const numericTarget = parseFloat(f.target);
@@ -1068,7 +1061,7 @@
                 `;
             }).join('');
 
-            // 4.2 Render Fund Logs (Cell A6)
+            // 5.2 Render Fund Logs (Cell A6)
             const fundHistoryBox = document.getElementById('fund-history-box');
             if (appState.fundLogs.length === 0) {
                 fundHistoryBox.innerHTML = `<div class="text-slate-500 italic">Chưa có lịch sử giao dịch quỹ...</div>`;
@@ -1083,17 +1076,16 @@
                 `).join('');
             }
 
-            // 4.3 Render Loan Logs (Cell G5) + Total (H16) + Debt Summary per Person
+            // 5.3 Render Loan Logs (Cell G5) + Total (H16) + Debt Summary per Person
             const filterPerson = document.getElementById('loan-person-filter').value;
             const loanHistoryBox = document.getElementById('loan-history-box');
 
-            // Calculate total across all loan logs (matches cell H16)
             const totalLoan = appState.loanLogs.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
             const totalEl = document.getElementById('loan-total-display');
             totalEl.textContent = formatNum(totalLoan);
             totalEl.className = `text-xl sm:text-2xl font-black font-mono-log ${totalLoan < 0 ? 'text-rose-900' : 'text-slate-950'}`;
 
-            // Calculate & render Top Net Worth Summary Cards (Tổng quỹ, Tổng vay/cho vay, Tổng tài sản ròng)
+            // Top Net Worth Summary Cards
             const totalFunds = appState.funds.reduce((acc, item) => acc + (Number(item.balance) || 0), 0);
             const netWorth = totalFunds + totalLoan;
 
@@ -1123,7 +1115,6 @@
                 personMap[p] = (personMap[p] || 0) + (Number(item.amount) || 0);
             });
 
-            // Update filter dropdown & datalist
             const peopleNames = Object.keys(personMap);
             const filterSelect = document.getElementById('loan-person-filter');
             filterSelect.innerHTML = '<option value="all">Tất cả mọi người</option>' +
@@ -1132,7 +1123,6 @@
             const datalist = document.getElementById('known-people-list');
             datalist.innerHTML = peopleNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
 
-            // Render person debt summary pills
             const debtSummaryEl = document.getElementById('person-debt-summary');
             if (peopleNames.length === 0) {
                 debtSummaryEl.innerHTML = '<span class="text-xs text-slate-400">Chưa có dữ liệu công nợ.</span>';
@@ -1153,7 +1143,6 @@
                 }).join('');
             }
 
-            // Render filtered loan log lines
             const visibleLoans = filterSelect.value === 'all'
                 ? appState.loanLogs
                 : appState.loanLogs.filter(l => l.person === filterSelect.value);
@@ -1172,7 +1161,6 @@
             }
         }
 
-        // Toggle dark/light theme on terminal log boxes
         document.getElementById('toggle-fund-log-theme').addEventListener('click', () => {
             fundLogDark = !fundLogDark;
             const box = document.getElementById('fund-history-box');
@@ -1197,7 +1185,7 @@
             renderTabThongKe();
         };
 
-        // VBA Logic 2: Worksheet_Change(C2:D4) -> Gửi thêm (+) / Lấy đi (-)
+        // Fund Adjust (+) / (-)
         window.triggerFundAdjust = function(fundId, direction) {
             const inputEl = document.getElementById(`${direction}-amt-${fundId}`);
             const rawVal = parseFloat(inputEl.value);
@@ -1253,7 +1241,6 @@
             const sign = direction === 'in' ? '+' : '-';
             fund.balance = Number(fund.balance) + (direction === 'in' ? amount : -amount);
 
-            // Format: [dd/mm HH:mm] Tên mục: +Số tiền (Lý do)
             const logLine = `[${getVbaTimestamp()}] ${fund.name}: ${sign}${formatNum(amount)} (${reason})`;
             appState.fundLogs.unshift({
                 id: 'fl_' + Date.now(),
@@ -1337,7 +1324,7 @@
             showToast('Đã xóa mục quỹ.');
         };
 
-        // VBA Logic 1: Worksheet_SelectionChange(G1:J3) -> 3-step VAY / CHO VAY flow
+        // 3-Step VAY / CHO VAY flow
         function openLoanFlow(type) {
             loanFlowState = { type, step: 1, person: '', amount: 0 };
             updateLoanModalStepUI();
@@ -1534,7 +1521,6 @@
             }).join('');
         }
 
-        // Auto-calculate monthlyCost = price / months inside modal
         const calcPriceInput = document.getElementById('calc-price');
         const calcMonthsInput = document.getElementById('calc-months');
         const calcMonthlyInput = document.getElementById('calc-monthly-cost');
@@ -1627,7 +1613,6 @@
             showToast('Đã xóa khoản chi.');
         };
 
-        // Edit Monthly Budget (B17 = 2200)
         document.getElementById('btn-edit-monthly-budget').addEventListener('click', () => {
             const current = appState.monthlyBudget || 2200;
             const container = document.getElementById('calc-monthly-budget-display');
@@ -1651,8 +1636,23 @@
         });
 
         // =========================================================================
-        // 6. TAB 3 RENDERING & LOGIC ("BẢN KÊ")
+        // 6. TAB 3 RENDERING & LOGIC ("BẢN KÊ" - Với nhập số tiền thực tế)
         // =========================================================================
+        function normalizeBanKeEntry(raw) {
+            if (!raw) return { checked: false, amount: null, note: '' };
+            if (typeof raw === 'boolean') return { checked: raw, amount: null, note: '' };
+            if (typeof raw === 'number') return { checked: raw > 0, amount: raw, note: '' };
+            if (typeof raw === 'object') {
+                const amt = raw.amount !== undefined && raw.amount !== null && raw.amount !== '' ? Number(raw.amount) : null;
+                return {
+                    checked: Boolean(raw.checked) || (amt !== null && !isNaN(amt) && amt > 0),
+                    amount: amt !== null && !isNaN(amt) ? amt : null,
+                    note: String(raw.note || '')
+                };
+            }
+            return { checked: false, amount: null, note: '' };
+        }
+
         function renderTabBanKe() {
             const tbody = document.getElementById('banke-tbody');
             const products = appState.calcItems.filter(item => (item.productName || '').trim() !== '');
@@ -1664,12 +1664,22 @@
 
             tbody.innerHTML = products.map((item, rowIndex) => {
                 const sched = item.schedule || {};
+
                 const monthCells = Array.from({ length: 12 }, (_, mIdx) => {
                     const mKey = `m${mIdx + 1}`;
-                    const checked = Boolean(sched[mKey]);
+                    const entry = normalizeBanKeEntry(sched[mKey]);
+                    const hasAmount = entry.amount !== null && entry.amount > 0;
+                    const tooltip = entry.checked
+                        ? `Tháng ${mIdx + 1}: ${hasAmount ? formatNum(entry.amount) + 'k' : 'Đã mua'}${entry.note ? ' — ' + entry.note : ''} (Nhấn để sửa)`
+                        : `Nhấn để nhập số tiền thực tế / đánh dấu Tháng ${mIdx + 1}`;
+
                     return `
-                        <td onclick="toggleBanKeMonth('${item.id}', '${mKey}')" class="py-2 px-1 text-center border-l border-slate-200 cursor-pointer transition select-none ${checked ? 'bg-emerald-500 text-white font-black' : 'hover:bg-slate-100 text-slate-300'}" title="Nhấn để đánh dấu Tháng ${mIdx + 1}">
-                            ${checked ? '<i class="fa-solid fa-check text-xs"></i>' : '·'}
+                        <td onclick="openBanKeCellModal('${item.id}', '${mKey}')" class="py-1.5 px-1 text-center border-l border-slate-200 cursor-pointer transition select-none ${entry.checked ? 'bg-emerald-500 hover:bg-emerald-600 text-white font-bold' : 'hover:bg-emerald-50 text-slate-300'}" title="${escapeHtml(tooltip)}">
+                            ${entry.checked
+                                ? (hasAmount
+                                    ? `<div class="font-mono-log text-[11px] leading-tight">${formatNum(entry.amount)}k</div>${entry.note ? '<div class="text-[9px] opacity-85 truncate max-w-[52px] mx-auto">•</div>' : ''}`
+                                    : '<i class="fa-solid fa-check text-xs"></i>')
+                                : '·'}
                         </td>
                     `;
                 }).join('');
@@ -1686,20 +1696,95 @@
             }).join('');
         }
 
-        window.toggleBanKeMonth = async function(calcId, monthKey) {
+        window.openBanKeCellModal = function(calcId, monthKey) {
             const item = appState.calcItems.find(c => c.id === calcId);
             if (!item) return;
-            if (!item.schedule) item.schedule = {};
-            item.schedule[monthKey] = !item.schedule[monthKey];
+
+            const monthNum = monthKey.replace('m', '');
+            const sched = item.schedule || {};
+            const entry = normalizeBanKeEntry(sched[monthKey]);
+
+            document.getElementById('banke-edit-calc-id').value = calcId;
+            document.getElementById('banke-edit-month-key').value = monthKey;
+            document.getElementById('banke-modal-month-badge').textContent = `Tháng ${monthNum}`;
+            document.getElementById('banke-modal-product-name').textContent = item.productName || item.categoryName;
+            document.getElementById('banke-modal-est-price').textContent = item.price != null ? `${formatNum(item.price)} k` : 'Chưa đặt giá';
+
+            const amountInput = document.getElementById('banke-actual-amount');
+            if (entry.checked) {
+                amountInput.value = entry.amount !== null ? entry.amount : '';
+            } else {
+                amountInput.value = item.price != null ? item.price : '';
+            }
+            document.getElementById('banke-actual-note').value = entry.note || '';
+
+            const modal = document.getElementById('banke-cell-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                amountInput.focus();
+                amountInput.select();
+            }, 50);
+        };
+
+        const closeBanKeCellModal = () => {
+            document.getElementById('banke-cell-modal').classList.add('hidden');
+            document.getElementById('banke-cell-modal').classList.remove('flex');
+        };
+        document.getElementById('banke-modal-close').addEventListener('click', closeBanKeCellModal);
+        document.getElementById('banke-modal-cancel').addEventListener('click', closeBanKeCellModal);
+
+        document.getElementById('banke-fill-est-btn').addEventListener('click', () => {
+            const calcId = document.getElementById('banke-edit-calc-id').value;
+            const item = appState.calcItems.find(c => c.id === calcId);
+            if (item && item.price != null) {
+                document.getElementById('banke-actual-amount').value = item.price;
+            }
+        });
+
+        document.getElementById('banke-clear-cell-btn').addEventListener('click', async () => {
+            const calcId = document.getElementById('banke-edit-calc-id').value;
+            const monthKey = document.getElementById('banke-edit-month-key').value;
+            const item = appState.calcItems.find(c => c.id === calcId);
+            if (!item) return;
+            if (item.schedule) {
+                delete item.schedule[monthKey];
+            }
+            closeBanKeCellModal();
             renderTabBanKe();
             await saveStateToCloud();
-        };
+            showToast(`Đã bỏ đánh dấu Tháng ${monthKey.replace('m', '')}`);
+        });
+
+        document.getElementById('banke-cell-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const calcId = document.getElementById('banke-edit-calc-id').value;
+            const monthKey = document.getElementById('banke-edit-month-key').value;
+            const item = appState.calcItems.find(c => c.id === calcId);
+            if (!item) return;
+
+            const rawAmt = document.getElementById('banke-actual-amount').value.trim();
+            const parsedAmt = rawAmt !== '' ? parseFloat(rawAmt) : null;
+            const note = document.getElementById('banke-actual-note').value.trim();
+
+            if (!item.schedule) item.schedule = {};
+            item.schedule[monthKey] = {
+                checked: true,
+                amount: parsedAmt !== null && !isNaN(parsedAmt) && parsedAmt > 0 ? parsedAmt : null,
+                note
+            };
+
+            closeBanKeCellModal();
+            renderTabBanKe();
+            await saveStateToCloud();
+            const labelAmt = parsedAmt !== null && !isNaN(parsedAmt) && parsedAmt > 0 ? ` (${formatNum(parsedAmt)}k)` : '';
+            showToast(`Đã lưu Tháng ${monthKey.replace('m', '')}${labelAmt}`);
+        });
 
         // =========================================================================
         // 7. TAB 4 RENDERING & LOGIC ("KẾ HOẠCH")
         // =========================================================================
         function renderTabKeHoach() {
-            // 7.1 Running Standards Table (A2:B17)
             const stdTbody = document.getElementById('running-standards-tbody');
             stdTbody.innerHTML = `
                 <tr class="bg-slate-950 text-slate-500 text-[11px]">
@@ -1717,7 +1802,6 @@
                 `;
             }).join('');
 
-            // 7.2 Running Milestones Table (E1:F17)
             const msTbody = document.getElementById('running-milestones-tbody');
             msTbody.innerHTML = appState.runningMilestones.map(ms => {
                 const dates = ms.dates || [''];
@@ -1739,7 +1823,6 @@
                 }).join('');
             }).join('');
 
-            // 7.3 Gym Workouts Table (G1:I11)
             const workoutTbody = document.getElementById('workout-tbody');
             const groups = ['Kéo', 'Đẩy'];
             let rowsHtml = '';
@@ -1822,50 +1905,6 @@
         // =========================================================================
         // 8. EXPORT, SHARE & SUPABASE ROOM MODAL ACTIONS
         // =========================================================================
-        document.getElementById('btn-open-db-config').addEventListener('click', () => {
-            const savedCfgRaw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
-            let cfg = { ...DEFAULT_SUPABASE_CONFIG };
-            if (savedCfgRaw) {
-                try {
-                    const parsed = JSON.parse(savedCfgRaw);
-                    if (parsed.url) cfg.url = parsed.url;
-                    if (parsed.key) cfg.key = parsed.key;
-                    if (parsed.roomId) cfg.roomId = parsed.roomId;
-                } catch (_) {}
-            }
-            document.getElementById('cfg-sb-url').value = cfg.url;
-            document.getElementById('cfg-sb-key').value = cfg.key;
-            document.getElementById('cfg-room-id').value = activeRoomId || cfg.roomId;
-
-            const modal = document.getElementById('db-config-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-
-        const closeDbModal = () => {
-            document.getElementById('db-config-modal').classList.add('hidden');
-            document.getElementById('db-config-modal').classList.remove('flex');
-        };
-        document.getElementById('db-config-close').addEventListener('click', closeDbModal);
-        document.getElementById('db-config-cancel').addEventListener('click', closeDbModal);
-
-        document.getElementById('db-config-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const cfg = {
-                url: document.getElementById('cfg-sb-url').value,
-                key: document.getElementById('cfg-sb-key').value,
-                roomId: document.getElementById('cfg-room-id').value
-            };
-            closeDbModal();
-            await connectSupabase(cfg);
-        });
-
-        document.getElementById('btn-disconnect-db').addEventListener('click', async () => {
-            await disconnectSupabase(true);
-            closeDbModal();
-            showToast('Đã chuyển sang chế độ cục bộ (Offline)', 'info');
-        });
-
         document.getElementById('btn-share-link').addEventListener('click', () => {
             const shareUrl = new URL(window.location.href);
             if (activeRoomId) {
@@ -1905,7 +1944,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Paying_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `DoanThanhTrung_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1918,7 +1957,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Paying_State_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `DoanThanhTrung_State_${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1926,7 +1965,63 @@
             showToast('Đã tải xuống bản sao lưu JSON!');
         });
 
-        document.getElementById('btn-manual-sync').addEventListener('click', () => fetchLatestFromSupabase(false));
+        // Room Config Modal Handlers
+        function getActiveSupabaseConfig() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            try {
+                const raw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                if (parsed && parsed.disabled) return null;
+                return {
+                    url: parsed.url || DEFAULT_SUPABASE_CONFIG.url,
+                    key: parsed.key || DEFAULT_SUPABASE_CONFIG.key,
+                    roomId: roomFromUrl || parsed.roomId || DEFAULT_SUPABASE_CONFIG.roomId
+                };
+            } catch (e) {
+                return {
+                    ...DEFAULT_SUPABASE_CONFIG,
+                    roomId: roomFromUrl || DEFAULT_SUPABASE_CONFIG.roomId
+                };
+            }
+        }
+
+        document.getElementById('btn-open-db-config').addEventListener('click', () => {
+            const cfg = getActiveSupabaseConfig() || DEFAULT_SUPABASE_CONFIG;
+            document.getElementById('cfg-sb-url').value = cfg.url;
+            document.getElementById('cfg-sb-key').value = cfg.key;
+            document.getElementById('cfg-room-id').value = cfg.roomId;
+            document.getElementById('db-config-modal').classList.remove('hidden');
+            document.getElementById('db-config-modal').classList.add('flex');
+        });
+
+        const closeDbConfigModal = () => {
+            document.getElementById('db-config-modal').classList.add('hidden');
+            document.getElementById('db-config-modal').classList.remove('flex');
+        };
+        document.getElementById('db-config-close').addEventListener('click', closeDbConfigModal);
+        document.getElementById('db-config-cancel').addEventListener('click', closeDbConfigModal);
+
+        document.getElementById('db-config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('cfg-sb-url').value.trim();
+            const key = document.getElementById('cfg-sb-key').value.trim();
+            const roomId = document.getElementById('cfg-room-id').value.trim() || 'paying-nhom-chung';
+            localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ url, key, roomId, disabled: false }));
+            closeDbConfigModal();
+            await initSupabaseSync();
+        });
+
+        document.getElementById('btn-disconnect-db').addEventListener('click', async () => {
+            localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ disabled: true }));
+            closeDbConfigModal();
+            await initSupabaseSync();
+            showToast('Đã chuyển sang chế độ lưu cục bộ (Offline).', 'info');
+        });
+
+        document.getElementById('btn-manual-sync').addEventListener('click', async () => {
+            await fetchLatestFromSupabase(true);
+        });
 
         function renderAll() {
             renderTabThongKe();
@@ -1938,210 +2033,164 @@
         // =========================================================================
         // 9. SUPABASE INITIALIZATION & REAL-TIME SYNC
         // =========================================================================
-        function updateSyncStatusUI(mode, detail = '') {
-            const pill = document.getElementById('sync-status-pill');
-            const footerInfo = document.getElementById('footer-session-info');
-
-            if (mode === 'online') {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${escapeHtml(detail || `Trực tuyến (${activeRoomId})`)}`;
-                footerInfo.textContent = `Phòng đồng bộ Supabase: ${activeRoomId}`;
-            } else if (mode === 'connecting') {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> ${escapeHtml(detail || 'Đang kết nối Supabase...')}`;
-                footerInfo.textContent = 'Đang kết nối máy chủ Supabase...';
-            } else {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
-                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${escapeHtml(detail || 'Chế độ Offline')}`;
-                footerInfo.textContent = 'Lưu cục bộ trên trình duyệt';
-            }
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
         }
 
-        async function disconnectSupabase(markOffline = false) {
-            if (pollingTimer) {
-                clearInterval(pollingTimer);
-                pollingTimer = null;
-            }
-            if (supabaseChannel && supabaseClient) {
-                try {
-                    await supabaseClient.removeChannel(supabaseChannel);
-                } catch (_) {}
-            }
-            supabaseChannel = null;
-            supabaseClient = null;
-            if (markOffline) {
-                localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ disabled: true }));
-            }
-            updateSyncStatusUI('local');
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    applyIncomingState(parsed, false);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
         }
 
-        async function fetchLatestFromSupabase(silent = true) {
+        function applyIncomingState(remote, shouldRender = true) {
+            if (!remote || typeof remote !== 'object') return;
+            isApplyingRemoteState = true;
+            appState = {
+                funds: Array.isArray(remote.funds) ? remote.funds : DEFAULT_STATE.funds,
+                fundLogs: Array.isArray(remote.fundLogs) ? remote.fundLogs : DEFAULT_STATE.fundLogs,
+                loanLogs: Array.isArray(remote.loanLogs) ? remote.loanLogs : DEFAULT_STATE.loanLogs,
+                monthlyBudget: remote.monthlyBudget ?? DEFAULT_STATE.monthlyBudget,
+                calcItems: Array.isArray(remote.calcItems) ? remote.calcItems : DEFAULT_STATE.calcItems,
+                runningMilestones: Array.isArray(remote.runningMilestones) ? remote.runningMilestones : DEFAULT_STATE.runningMilestones,
+                workouts: Array.isArray(remote.workouts) ? remote.workouts : DEFAULT_STATE.workouts,
+                updatedAt: Number(remote.updatedAt) || Date.now()
+            };
+            saveLocalCache();
+            if (shouldRender) renderAll();
+            isApplyingRemoteState = false;
+        }
+
+        async function saveStateToCloud() {
+            if (isApplyingRemoteState) return;
+            appState.updatedAt = Date.now();
+            saveLocalCache();
+
             if (!supabaseClient) return;
             try {
-                const { data: row, error } = await supabaseClient
+                const { error } = await supabaseClient
+                    .from('paying_rooms')
+                    .upsert({
+                        room_id: activeRoomId,
+                        state: appState,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'room_id' });
+
+                if (error) {
+                    console.error('Supabase upsert error:', error);
+                    showToast('Lỗi đồng bộ Supabase: ' + error.message, 'error');
+                }
+            } catch (err) {
+                console.error('Supabase save exception:', err);
+            }
+        }
+
+        async function fetchLatestFromSupabase(notify = false) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
                     .from('paying_rooms')
                     .select('state')
                     .eq('room_id', activeRoomId)
                     .maybeSingle();
-                if (error) throw error;
-                if (row && row.state) {
-                    const remoteUpdatedAt = Number(row.state.updatedAt || 0);
-                    const localUpdatedAt = Number(appState.updatedAt || 0);
-                    if (!silent || remoteUpdatedAt > localUpdatedAt) {
-                        isApplyingRemoteState = true;
-                        try {
-                            applyStateData(row.state);
-                            saveLocalState();
-                            renderAll();
-                        } finally {
-                            isApplyingRemoteState = false;
-                        }
+
+                if (error) {
+                    if (notify) showToast('Lỗi tải dữ liệu: ' + error.message, 'error');
+                    return;
+                }
+                if (data && data.state) {
+                    const remoteTs = Number(data.state.updatedAt) || 0;
+                    if (remoteTs > (appState.updatedAt || 0) || notify) {
+                        applyIncomingState(data.state, true);
+                        if (notify) showToast('Đã đồng bộ dữ liệu mới nhất từ Supabase!');
                     }
+                } else {
+                    await saveStateToCloud();
                 }
-                if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất từ Supabase!');
-            } catch (err) {
-                if (!silent) {
-                    showToast('Lỗi tải dữ liệu: ' + (err.message || JSON.stringify(err)), 'error');
-                }
+            } catch (e) {
+                if (notify) showToast('Không thể kết nối máy chủ Supabase.', 'error');
             }
         }
 
-        async function connectSupabase(cfg) {
-            const url = (cfg.url || '').trim().replace(/\/+$/, '');
-            const key = (cfg.key || '').trim();
-            const roomId = ((cfg.roomId || DEFAULT_SUPABASE_CONFIG.roomId).trim() || DEFAULT_SUPABASE_CONFIG.roomId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        async function initSupabaseSync() {
+            const pill = document.getElementById('sync-status-pill');
+            const footerInfo = document.getElementById('footer-session-info');
 
-            if (!url || !key) {
-                showToast('Vui lòng nhập đủ Project URL và Publishable Key!', 'error');
+            if (supabaseChannel && supabaseClient) {
+                try { await supabaseClient.removeChannel(supabaseChannel); } catch (e) {}
+                supabaseChannel = null;
+            }
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
+
+            loadLocalCache();
+            renderAll();
+
+            const cfg = getActiveSupabaseConfig();
+            if (!cfg || !window.supabase) {
+                supabaseClient = null;
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/80 text-slate-300 border border-slate-600';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Cục bộ (Offline)';
+                footerInfo.textContent = 'Đang lưu cục bộ trên trình duyệt';
                 return;
             }
 
-            await disconnectSupabase(false);
-            activeRoomId = roomId;
-            updateSyncStatusUI('connecting', `Đang kết nối (${roomId})...`);
+            activeRoomId = cfg.roomId;
 
             try {
-                if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-                    throw new Error('Không tải được thư viện Supabase từ CDN.');
-                }
-
-                supabaseClient = window.supabase.createClient(url, key);
-
-                const { data: existingRow, error: fetchError } = await supabaseClient
-                    .from('paying_rooms')
-                    .select('state')
-                    .eq('room_id', roomId)
-                    .maybeSingle();
-
-                if (fetchError) throw fetchError;
-
-                if (existingRow && existingRow.state) {
-                    isApplyingRemoteState = true;
-                    try {
-                        applyStateData(existingRow.state);
-                        saveLocalState();
-                        renderAll();
-                    } finally {
-                        isApplyingRemoteState = false;
-                    }
-                } else {
-                    const initialPayload = {
-                        ...appState,
-                        updatedAt: Date.now()
-                    };
-                    const { error: insertError } = await supabaseClient
-                        .from('paying_rooms')
-                        .upsert(
-                            {
-                                room_id: roomId,
-                                state: initialPayload,
-                                updated_at: new Date().toISOString()
-                            },
-                            { onConflict: 'room_id' }
-                        );
-                    if (insertError) throw insertError;
-                }
+                supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+                await fetchLatestFromSupabase(false);
 
                 supabaseChannel = supabaseClient
-                    .channel(`paying_room_${roomId}`)
+                    .channel(`room_${activeRoomId}_${Date.now()}`)
                     .on(
                         'postgres_changes',
                         {
                             event: '*',
                             schema: 'public',
                             table: 'paying_rooms',
-                            filter: `room_id=eq.${roomId}`
+                            filter: `room_id=eq.${activeRoomId}`
                         },
                         (payload) => {
-                            const nextState = payload?.new?.state;
-                            if (!nextState) return;
-                            isApplyingRemoteState = true;
-                            try {
-                                applyStateData(nextState);
-                                saveLocalState();
-                                renderAll();
-                            } finally {
-                                isApplyingRemoteState = false;
+                            if (payload && payload.new && payload.new.state) {
+                                const remoteTs = Number(payload.new.state.updatedAt) || 0;
+                                if (remoteTs > (appState.updatedAt || 0)) {
+                                    applyIncomingState(payload.new.state, true);
+                                    showToast('Dữ liệu vừa được cập nhật từ thiết bị khác!', 'info');
+                                }
                             }
                         }
                     )
                     .subscribe((status) => {
                         if (status === 'SUBSCRIBED') {
-                            updateSyncStatusUI('online', `Trực tuyến (Đã đồng bộ • ${roomId})`);
-                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-                            updateSyncStatusUI('online', `Trực tuyến (Tự đồng bộ • ${roomId})`);
+                            pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                            pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Supabase Online (${escapeHtml(activeRoomId)})`;
+                            footerInfo.textContent = `Phòng đồng bộ: ${activeRoomId}`;
                         }
                     });
 
-                pollingTimer = setInterval(() => fetchLatestFromSupabase(true), 5000);
-
-                localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ url, key, roomId, disabled: false }));
-                updateSyncStatusUI('online', `Trực tuyến (Đã đồng bộ • ${roomId})`);
+                // Polling fallback every 15s in case WebSocket is blocked by firewall/browser
+                pollingTimer = setInterval(() => fetchLatestFromSupabase(false), 15000);
             } catch (err) {
                 console.error('Supabase init failed:', err);
-                const errMsg = err?.message || err?.details || JSON.stringify(err);
-                supabaseClient = null;
-                updateSyncStatusUI('local', 'Lỗi kết nối Supabase');
-                showToast('Lỗi Supabase: ' + errMsg, 'error');
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Lỗi kết nối Supabase';
+                footerInfo.textContent = 'Lỗi kết nối đám mây (đang dùng bản lưu tạm)';
             }
         }
 
-        function initApp() {
-            loadLocalState();
-            renderAll();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const roomFromUrl = urlParams.get('room');
-            const savedCfgRaw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
-
-            let initialCfg = { ...DEFAULT_SUPABASE_CONFIG };
-            let isExplicitlyDisabled = false;
-
-            if (savedCfgRaw) {
-                try {
-                    const parsed = JSON.parse(savedCfgRaw);
-                    if (parsed.disabled && !roomFromUrl) {
-                        isExplicitlyDisabled = true;
-                    } else {
-                        if (parsed.url) initialCfg.url = parsed.url;
-                        if (parsed.key) initialCfg.key = parsed.key;
-                        if (parsed.roomId) initialCfg.roomId = parsed.roomId;
-                    }
-                } catch (_) {}
-            }
-
-            if (roomFromUrl) {
-                initialCfg.roomId = roomFromUrl;
-            }
-
-            if (!isExplicitlyDisabled) {
-                connectSupabase(initialCfg);
-            } else {
-                updateSyncStatusUI('local');
-            }
-        }
-
-        window.addEventListener('load', initApp);
+        window.addEventListener('load', initSupabaseSync);
     </script>
 </body>
 </html>
