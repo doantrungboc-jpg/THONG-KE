@@ -1,111 +1,577 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paying.xlsm Online - Quản Lý Tài Chính & Kế Hoạch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .log-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .log-box::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.2);
+            border-radius: 9999px;
+        }
+        .log-box::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.45);
+            border-radius: 9999px;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Online Sync Bar -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Brand & Live Sync Indicator -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Paying.xlsm Online</h1>
-                            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                                Đang kết nối Supabase...
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-bold text-base sm:text-lg tracking-tight">Paying.xlsm Online</h1>
+                            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="sync-text">Đang kết nối Supabase...</span>
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 hidden sm:block">Đơn vị tài chính: nghìn đồng (k) • Đồng bộ Supabase thời gian thực</p>
+                        <p class="text-xs text-slate-400">Đơn vị tài chính: nghìn đồng (k) • Đồng bộ Supabase thời gian thực</p>
                     </div>
-                </div>
-
-                <!-- Right Actions: Actor Name, Online DB Config, Share, Export/Import -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
-                        <i class="fa-solid fa-user text-amber-400 text-xs"></i>
-                        <input type="text" id="actor-name-input" placeholder="Tên người nhập..." class="bg-transparent text-xs font-semibold text-white placeholder-slate-400 w-24 sm:w-28 outline-none" title="Tên này sẽ gắn vào lịch sử khi nhập giao dịch">
-                    </div>
-                    <button id="btn-open-db-config" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xs">
-                        <i class="fa-solid fa-database"></i>
-                        <span>Phòng Supabase</span>
-                    </button>
-                    <button id="btn-share-link" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
-                        <i class="fa-solid fa-share-nodes"></i>
-                        <span>Chia sẻ link</span>
-                    </button>
-                    <button id="btn-export-excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-xs">
-                        <i class="fa-solid fa-file-csv"></i>
-                        <span>Xuất CSV</span>
-                    </button>
-                    <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Sao lưu toàn bộ dữ liệu JSON">
-                        <i class="fa-solid fa-download"></i>
-                        <span class="hidden md:inline">JSON</span>
-                    </button>
-                    <label for="import-json-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition" title="Khôi phục từ file JSON sao lưu">
-                        <i class="fa-solid fa-upload"></i>
-                        <span class="hidden md:inline">Nạp JSON</span>
-                    </label>
-                    <input type="file" id="import-json-file" accept=".json,application/json" class="hidden">
                 </div>
             </div>
 
-            <!-- Excel Sheet Tabs Navigation (4 Main Sheets) -->
-<!-- ... existing code ... -->
-    <!-- Custom Modal: Firebase Realtime Database Online Sync Config -->
-    <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <i class="fa-solid fa-cloud-bolt text-lg"></i>
-                    </div>
+            <!-- Actor Input & Quick Actions -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+                    <i class="fa-solid fa-user-pen text-amber-400 text-xs mr-2"></i>
+                    <input id="actor-name-input" type="text" placeholder="Tên người nhập..." maxlength="24"
+                        class="bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none w-28 sm:w-36">
+                </div>
+
+                <button id="btn-open-db-config" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Phòng Supabase</span>
+                </button>
+
+                <button id="btn-copy-link" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-share-nodes text-sky-400"></i>
+                    <span>Chia sẻ link</span>
+                </button>
+
+                <button id="btn-export-csv" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-download text-emerald-400"></i>
+                    <span>Xuất CSV</span>
+                </button>
+
+                <button id="btn-export-json" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Tải file sao lưu dữ liệu">
+                    <i class="fa-solid fa-file-export text-amber-400"></i>
+                    <span class="hidden sm:inline">JSON</span>
+                </button>
+
+                <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Khôi phục từ file JSON">
+                    <i class="fa-solid fa-file-import text-purple-400"></i>
+                    <span class="hidden sm:inline">Nạp JSON</span>
+                    <input id="input-import-json" type="file" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+
+        <!-- Excel Sheet Tabs -->
+        <div class="bg-slate-800/90 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2">
+                <button data-tab="thong-ke" class="tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-2 bg-amber-400 text-slate-950 shadow cursor-pointer">
+                    <i class="fa-solid fa-vault"></i>
+                    <span>Thống kê</span>
+                </button>
+                <button data-tab="tinh-toan" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:bg-slate-700/70 cursor-pointer">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Tính toán</span>
+                </button>
+                <button data-tab="ban-ke" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:bg-slate-700/70 cursor-pointer">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Bản kê</span>
+                </button>
+                <button data-tab="ke-hoach" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:bg-slate-700/70 cursor-pointer">
+                    <i class="fa-solid fa-person-running"></i>
+                    <span>Kế hoạch</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: THỐNG KÊ (Quỹ Dự phòng/Máy bay/Đầu tư & VAY/CHO VAY) -->
+        <!-- ========================================================= -->
+        <section id="tab-thong-ke" class="tab-panel space-y-6">
+            <!-- Quick Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
                     <div>
-                        <h3 class="text-base font-extrabold text-slate-900">Cấu Hình Đồng Bộ Trực Tuyến (Firebase RTDB)</h3>
-                        <p class="text-xs text-slate-500">Nhiều người cùng mở link &amp; nhập liệu thời gian thực</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng số dư 3 quỹ</p>
+                        <p id="stat-total-funds" class="text-2xl font-extrabold text-slate-900 mt-1">-260 k</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-piggy-bank"></i>
                     </div>
                 </div>
-                <button type="button" id="db-config-close" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Vay / Cho Vay</p>
+                        <p id="stat-total-loans" class="text-2xl font-extrabold text-rose-600 mt-1">-570 k</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tài sản ròng ước tính</p>
+                        <p id="stat-net-worth" class="text-2xl font-extrabold text-slate-900 mt-1">-830 k</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT COLUMN (A1:E15): QUẢN LÝ QUỸ & LỊCH SỬ QUỸ -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-amber-400 px-4 py-3 flex items-center justify-between">
+                            <span class="font-bold text-slate-950 text-sm">Đơn vị chung: nghìn đồng (k)</span>
+                            <button id="btn-add-fund" class="px-2.5 py-1 rounded-lg bg-slate-950/10 hover:bg-slate-950/20 text-slate-950 text-xs font-bold transition cursor-pointer">
+                                + Thêm mục quỹ
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-amber-300/70 text-slate-900 font-bold border-b border-amber-400">
+                                        <th class="py-2.5 px-3 text-left">Mục quỹ</th>
+                                        <th class="py-2.5 px-2 text-right">Hiện có</th>
+                                        <th class="py-2.5 px-2 text-center">Gửi thêm (+)</th>
+                                        <th class="py-2.5 px-2 text-center">Lấy đi (-)</th>
+                                        <th class="py-2.5 px-3 text-right">Mục tiêu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="funds-table-body" class="divide-y divide-slate-200">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- LỊCH SỬ QUỸ (A5:C15) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-amber-400 px-4 py-2.5 flex items-center justify-between">
+                            <span class="font-extrabold text-slate-950 text-sm tracking-wide uppercase">
+                                <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Lịch Sử Quỹ
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-toggle-fund-theme" class="text-xs font-semibold px-2 py-1 rounded-lg bg-slate-950/10 hover:bg-slate-950/20 text-slate-950 cursor-pointer" title="Đổi nền tối/sáng">
+                                    <i class="fa-solid fa-circle-half-stroke"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fund-history-box" class="log-box bg-slate-950 text-sky-400 font-mono text-xs sm:text-sm p-4 h-72 overflow-y-auto space-y-2">
+                            <!-- Fund history items -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (G1:J16): VAY / CHO VAY & LỊCH SỬ CÔNG NỢ -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Big Action Buttons: VAY & CHO VAY -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="btn-open-vay" class="group bg-amber-400 hover:bg-amber-300 active:scale-[0.99] transition rounded-2xl p-5 shadow-sm border-2 border-amber-500 flex flex-col items-center justify-center text-slate-950 cursor-pointer">
+                            <span class="text-2xl sm:text-3xl font-extrabold tracking-wide">VAY</span>
+                            <span class="text-xs font-semibold text-slate-800 mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-down-long text-rose-700"></i> Ghi nhận khoản vay (-)
+                            </span>
+                        </button>
+
+                        <button id="btn-open-chovay" class="group bg-amber-400 hover:bg-amber-300 active:scale-[0.99] transition rounded-2xl p-5 shadow-sm border-2 border-amber-500 flex flex-col items-center justify-center text-slate-950 cursor-pointer">
+                            <span class="text-2xl sm:text-3xl font-extrabold tracking-wide">CHO VAY</span>
+                            <span class="text-xs font-semibold text-slate-800 mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-up-long text-emerald-700"></i> Ghi nhận cho vay (+)
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- LỊCH SỬ VAY / CHO VAY + BỘ LỌC THEO NGƯỜI -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-amber-400 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-slate-950 text-sm tracking-wide uppercase">
+                                <i class="fa-solid fa-list-ul mr-1.5"></i>Lịch Sử Vay / Cho Vay
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <select id="loan-person-filter" class="text-xs font-semibold bg-white/90 text-slate-900 rounded-lg px-2.5 py-1 border border-amber-600/30 focus:outline-none">
+                                    <option value="ALL">Tất cả mọi người</option>
+                                </select>
+                                <button id="btn-toggle-loan-theme" class="text-xs font-semibold px-2 py-1 rounded-lg bg-slate-950/10 hover:bg-slate-950/20 text-slate-950 cursor-pointer" title="Đổi nền tối/sáng">
+                                    <i class="fa-solid fa-circle-half-stroke"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Person Net Balance Pills -->
+                        <div id="person-summary-bar" class="bg-slate-900/95 px-4 py-2 border-b border-slate-800 flex flex-wrap gap-2 text-xs">
+                            <!-- Rendered dynamically -->
+                        </div>
+
+                        <div id="loan-history-box" class="log-box bg-slate-950 text-sky-400 font-mono text-xs sm:text-sm p-4 h-72 overflow-y-auto space-y-2">
+                            <!-- Loan history items -->
+                        </div>
+
+                        <!-- TỔNG H16:I16 -->
+                        <div class="bg-amber-400 border-t-2 border-amber-500 px-5 py-3 flex items-center justify-between">
+                            <span class="font-extrabold text-slate-950 text-base sm:text-lg tracking-wider">TỔNG</span>
+                            <span id="loan-grand-total" class="font-extrabold text-slate-950 text-xl sm:text-2xl">-570</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: TÍNH TOÁN (Chi tiêu bắt buộc & Phân tích tối ưu)    -->
+        <!-- ========================================================= -->
+        <section id="tab-tinh-toan" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Bảng Khoảng chi bắt buộc (A1:C19) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-red-600 text-white px-4 py-3 flex items-center justify-between">
+                            <span class="font-bold text-sm">Khoảng chi bắt buộc (30 ngày)</span>
+                            <button id="btn-add-expense" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition cursor-pointer">
+                                + Thêm khoản chi
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-red-600 text-white text-xs uppercase border-t border-red-500">
+                                        <th class="py-2 px-3 text-left">Khoảng chi bắt buộc</th>
+                                        <th class="py-2 px-2 text-right">Số tiền (k)</th>
+                                        <th class="py-2 px-3 text-right">Tỉ lệ (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expenses-table-body" class="divide-y divide-slate-200">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-slate-950 text-sky-400 font-extrabold">
+                                        <td class="py-2.5 px-3">TỔNG CHI BẮT BUỘC</td>
+                                        <td id="expense-total-amount" class="py-2.5 px-2 text-right">1097</td>
+                                        <td id="expense-total-ratio" class="py-2.5 px-3 text-right">49.86</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bảng tổng hợp Hàng tháng / Vệ sinh / Dinh dưỡng (A17:B19) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 font-bold text-xs uppercase text-slate-600">
+                            Định mức ngân sách & Tỉ trọng nhóm
+                        </div>
+                        <div class="divide-y divide-slate-200 text-sm">
+                            <div class="px-4 py-3 flex items-center justify-between">
+                                <span class="font-bold text-slate-800">Hàng tháng (Ngân sách chuẩn)</span>
+                                <div class="flex items-center gap-1.5">
+                                    <input id="monthly-budget-input" type="number" value="2200"
+                                        class="w-24 text-right font-extrabold text-slate-900 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <span class="text-xs font-bold text-slate-500">k</span>
+                                </div>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center justify-between bg-sky-50/70">
+                                <span class="font-semibold text-sky-900 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> Vệ sinh (Nhóm xanh dương)
+                                </span>
+                                <span id="ratio-hygiene" class="font-extrabold text-sky-700">16.68%</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex items-center justify-between bg-lime-50/70">
+                                <span class="font-semibold text-lime-900 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-sm bg-lime-500 inline-block"></span> Dinh dưỡng & Cá nhân (Xanh lá)
+                                </span>
+                                <span id="ratio-nutrition" class="font-extrabold text-lime-700">33.18%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng Sản phẩm quy đổi, Xu hướng & Lý do (E1:J15) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-red-600 text-white px-4 py-3 flex items-center justify-between">
+                        <span class="font-bold text-sm">Chi tiết sản phẩm, Chu kỳ dùng & Ghi chú tối ưu</span>
+                        <span class="text-xs text-red-100">Bấm trực tiếp vào ô để chỉnh sửa</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-red-600 text-white text-xs border-t border-red-500">
+                                    <th class="py-2 px-3 text-left min-w-[180px]">Tên sản phẩm</th>
+                                    <th class="py-2 px-2 text-right">Giá (k)</th>
+                                    <th class="py-2 px-2 text-center">Thời gian</th>
+                                    <th class="py-2 px-3 text-left min-w-[160px]">Xu hướng</th>
+                                    <th class="py-2 px-3 text-left min-w-[200px]">Lý do</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-detail-body" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: BẢN KÊ (Theo dõi mua sắm định kỳ 12 tháng)           -->
+        <!-- ========================================================= -->
+        <section id="tab-ban-ke" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-red-600 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-bold text-sm sm:text-base">Bản kê sản phẩm & Lịch sử mua theo tháng</h2>
+                        <p class="text-xs text-red-100">Bấm vào từng ô tháng (T1 → T12) để đánh dấu đã mua / hết hàng</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow">
+                        DANH MỤC ĐỊNH KỲ
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-red-600 text-white border-t border-red-500">
+                                <th class="py-2.5 px-3 text-left min-w-[220px]">Tên sản phẩm</th>
+                                <th class="py-2.5 px-2 text-right">Giá tính toán</th>
+                                <th class="py-2.5 px-2 text-center whitespace-nowrap">Thời gian</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T1</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T2</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T3</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T4</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T5</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T6</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T7</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T8</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T9</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T10</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T11</th>
+                                <th class="py-2.5 px-2 text-center bg-emerald-600">T12</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-matrix-body" class="divide-y divide-slate-200">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: KẾ HOẠCH (Chạy bộ & Lịch tập Kéo / Đẩy)             -->
+        <!-- ========================================================= -->
+        <section id="tab-ke-hoach" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Cột 1: Bảng tốc độ & Hướng dẫn chạy bộ (A1:D17) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-sky-500 text-slate-950 px-4 py-3 font-extrabold text-sm flex items-center justify-between">
+                        <span><i class="fa-solid fa-stopwatch mr-1.5"></i>Chạy bộ - Mức chuẩn</span>
+                        <span class="text-xs font-semibold bg-white/60 px-2 py-0.5 rounded-lg">Bảng Pace</span>
+                    </div>
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-5 border-r border-slate-200">
+                            <table class="w-full text-center text-sm font-bold border-collapse">
+                                <thead>
+                                    <tr class="bg-sky-400 text-slate-950 text-xs">
+                                        <th class="py-2 px-2 border-r border-sky-500">Số vòng</th>
+                                        <th class="py-2 px-2">Thời gian</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-300">
+                                    <tr class="bg-yellow-300">
+                                        <td class="py-2 border-r border-slate-400">8</td>
+                                        <td class="py-2">13'20'</td>
+                                    </tr>
+                                    <tr class="bg-amber-400">
+                                        <td class="py-2 border-r border-slate-400">4</td>
+                                        <td class="py-2">06'00'</td>
+                                    </tr>
+                                    <tr class="bg-amber-400">
+                                        <td class="py-2 border-r border-slate-400">5</td>
+                                        <td class="py-2">07'30'</td>
+                                    </tr>
+                                    <tr class="bg-amber-400">
+                                        <td class="py-2 border-r border-slate-400">6</td>
+                                        <td class="py-2">09'00'</td>
+                                    </tr>
+                                    <tr class="bg-amber-400">
+                                        <td class="py-2 border-r border-slate-400">7</td>
+                                        <td class="py-2">10'30'</td>
+                                    </tr>
+                                    <tr class="bg-amber-400">
+                                        <td class="py-2 border-r border-slate-400">8</td>
+                                        <td class="py-2">12'00'</td>
+                                    </tr>
+                                    <tr class="bg-orange-500 text-slate-950">
+                                        <td class="py-2 border-r border-slate-600">4</td>
+                                        <td class="py-2">05'40'</td>
+                                    </tr>
+                                    <tr class="bg-orange-500 text-slate-950">
+                                        <td class="py-2 border-r border-slate-600">5</td>
+                                        <td class="py-2">07'05'</td>
+                                    </tr>
+                                    <tr class="bg-orange-500 text-slate-950">
+                                        <td class="py-2 border-r border-slate-600">6</td>
+                                        <td class="py-2">08'30'</td>
+                                    </tr>
+                                    <tr class="bg-orange-500 text-slate-950">
+                                        <td class="py-2 border-r border-slate-600">7</td>
+                                        <td class="py-2">09'55'</td>
+                                    </tr>
+                                    <tr class="bg-orange-500 text-slate-950">
+                                        <td class="py-2 border-r border-slate-600">8</td>
+                                        <td class="py-2">11'20'</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-span-7 p-4 flex flex-col justify-center bg-slate-50">
+                            <h3 class="font-bold text-slate-900 text-sm mb-2">Hướng dẫn</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Mốc được coi là hoàn thành khi có thể giữ đúng số vòng, thời gian yêu cầu trong <strong>2 buổi chạy liên tiếp</strong>. Số vòng chạy tổng ở cột bên mỗi buổi, số vòng tự do là số vòng ngoài mức yêu cầu.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Mốc Số vòng & Ngày HT (E1:F17) -->
+                <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-3 font-bold text-sm">
+                        Mốc hoàn thành (Ngày HT)
+                    </div>
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                                <th class="py-2 px-3 text-center">Số vòng</th>
+                                <th class="py-2 px-3 text-center">Ngày HT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="running-milestones-body" class="divide-y divide-slate-200">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Cột 3: Lịch tập tạ Kéo / Đẩy (G1:I12) -->
+                <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                        <span class="font-bold text-sm">Lịch tập tạ (Mức tạ x Sets x Reps)</span>
+                        <button id="btn-add-workout" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold cursor-pointer">
+                            + Bài tập
+                        </button>
+                    </div>
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                                <th class="py-2 px-2 text-center w-16">Nhóm</th>
+                                <th class="py-2 px-3 text-left">Bài tập</th>
+                                <th class="py-2 px-3 text-center">Mức tạ x Sets x Reps</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workouts-body" class="divide-y divide-slate-200">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-4 mt-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-700">Paying.xlsm Web Edition</span>
+                <span>•</span>
+                <span id="footer-session-info">Đang khởi tạo...</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="btn-manual-sync" class="text-emerald-700 hover:underline font-bold cursor-pointer" title="Tải lại dữ liệu mới nhất từ Supabase">
+                    <i class="fa-solid fa-rotate mr-1"></i>Đồng bộ ngay
                 </button>
+                <button id="btn-reset-demo" class="text-rose-600 hover:underline font-semibold cursor-pointer">Khôi phục dữ liệu mẫu mặc định</button>
+            </div>
+        </div>
+    </footer>
+
     <!-- Custom Modal: Supabase Online Sync Config -->
-    <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-database text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-extrabold text-slate-900">Cấu Hình Đồng Bộ Supabase Realtime</h3>
-                        <p class="text-xs text-slate-500">Đã cấu hình sẵn dự án Supabase của bạn</p>
-                    </div>
+    <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Cấu Hình Đồng Bộ Supabase Realtime</h3>
+                    <p class="text-xs text-slate-400">Đã cấu hình sẵn dự án Supabase của bạn</p>
                 </div>
-                <button type="button" id="db-config-close" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+                <button id="db-config-close" class="text-slate-400 hover:text-white text-lg cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 mb-4 leading-relaxed">
-                <strong>Sẵn sàng dùng chung:</strong> Mọi người chỉ cần mở cùng đường link (hoặc nhập cùng <strong>Room ID</strong>) là dữ liệu sẽ tự động đọc/ghi lên bảng <code class="font-bold">paying_rooms</code> trên Supabase theo thời gian thực.
-            </div>
-
-            <form id="db-config-form" class="space-y-3">
-                <div>
-                    <label for="sb-url" class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL *</label>
-                    <input type="url" id="sb-url" placeholder="https://kbeiuajxhjbqclfunxbp.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log focus:ring-2 focus:ring-emerald-500 outline-none">
+            <form id="db-config-form" class="p-5 space-y-3 text-sm">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 leading-relaxed">
+                    <strong>Sẵn sàng dùng chung:</strong> Mọi người chỉ cần mở cùng đường link (hoặc nhập cùng <strong>Room ID</strong>) là dữ liệu sẽ tự động đọc/ghi lên bảng <code class="font-mono font-bold">paying_rooms</code> trên Supabase theo thời gian thực.
                 </div>
 
                 <div>
-                    <label for="sb-anon-key" class="block text-xs font-bold text-slate-700 mb-1">Publishable / Anon Key *</label>
-                    <input type="text" id="sb-anon-key" placeholder="sb_publishable_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL *</label>
+                    <input id="cfg-sb-url" type="url" required placeholder="https://kbeiuajxhjbqclfunxbp.supabase.co"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 font-mono text-xs">
                 </div>
 
                 <div>
-                    <label for="sb-room-id" class="block text-xs font-bold text-slate-700 mb-1">Room ID (Mã phòng dùng chung) *</label>
-                    <input type="text" id="sb-room-id" placeholder="paying-nhom-chung" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
-                    <p class="text-[11px] text-slate-500 mt-1">Bản ghi lưu trên bảng: <code class="text-slate-700">paying_rooms (room_id)</code></p>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Publishable / Anon Key *</label>
+                    <input id="cfg-sb-key" type="text" required placeholder="sb_publishable_..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 font-mono text-xs">
                 </div>
 
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2 flex-wrap">
-                    <button type="button" id="btn-disconnect-online" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Room ID (Mã phòng dùng chung) *</label>
+                    <input id="cfg-room-id" type="text" required placeholder="paying-nhom-chung"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 font-mono text-xs">
+                    <p class="text-[11px] text-slate-500 mt-1">Bản ghi lưu trên bảng <code class="font-mono">paying_rooms (room_id)</code></p>
+                </div>
+
+                <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
+                    <button type="button" id="btn-disconnect-db" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
                         Ngắt kết nối (Về cục bộ)
                     </button>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" id="db-config-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-500 shadow-xs transition">
-                            <i class="fa-solid fa-link mr-1"></i> Kết nối &amp; Đồng bộ
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="db-config-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">Hủy</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow cursor-pointer">
+                            Kết nối & Đồng bộ
                         </button>
                     </div>
                 </div>
@@ -113,114 +579,169 @@
         </div>
     </div>
 
-    <!-- Confirmation Dialog Modal -->
-<!-- ... existing code ... -->
-    <!-- Firebase Realtime Database & Full Application Logic -->
-    <script type="module">
-        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getDatabase,
-            ref,
-            set,
-            onValue
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    <!-- Custom Modal: VAY / CHO VAY (Replaces 3-step VBA InputBox) -->
+    <div id="loan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div id="loan-modal-header" class="bg-amber-400 text-slate-950 px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="loan-modal-title" class="font-extrabold text-lg">VAY</h3>
+                    <p id="loan-modal-subtitle" class="text-xs font-semibold text-slate-800">Ghi nhận giao dịch công nợ</p>
+                </div>
+                <button id="loan-modal-close" class="text-slate-900 hover:text-slate-700 text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="loan-form" class="p-5 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bước 1/3: Nhập tên người *</label>
+                    <input id="loan-person-input" type="text" list="known-people-list" required placeholder="Ví dụ: Vo Van Thang"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 font-medium">
+                    <datalist id="known-people-list"></datalist>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bước 2/3: Nhập số tiền (nghìn đồng) *</label>
+                    <input id="loan-amount-input" type="number" step="any" min="0.1" required placeholder="Ví dụ: 50"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 font-bold text-base">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bước 3/3: Nhập lý do</label>
+                    <input id="loan-reason-input" type="text" placeholder="Để trống sẽ tự điền: Khong co ly do"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="loan-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Hủy</button>
+                    <button type="submit" id="loan-submit-btn" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shadow cursor-pointer">Lưu giao dịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        // =========================================================================
-        // 1. INITIAL DEFAULT DATA (Matches User's Paying.xlsm Screenshots Exactly)
-        // =========================================================================
+    <!-- Custom Modal: Gửi thêm / Lấy đi lý do (Replaces VBA Worksheet_Change InputBox) -->
+    <div id="fund-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Ghi chú giao dịch quỹ</h3>
+                <button id="fund-modal-close" class="text-slate-400 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="fund-form" class="p-5 space-y-4 text-sm">
+                <div id="fund-modal-summary" class="p-3 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-slate-900">
+                    Gửi thêm vào Dự phòng (+100)
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nhập lý do cho giao dịch</label>
+                    <input id="fund-reason-input" type="text" placeholder="Để trống sẽ tự điền: Khong co ly do"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="fund-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shadow cursor-pointer">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Supabase UMD Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+    <!-- Supabase Realtime & Full Application Logic -->
+    <script>
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: 'https://kbeiuajxhjbqclfunxbp.supabase.co',
+            key: 'sb_publishable_oqlfTpS5uaS6SJ13ay0baw_4Nz00-r2',
+            roomId: 'paying-nhom-chung'
+        };
+
         const DEFAULT_STATE = {
             funds: [
-                { id: 'f1', name: 'Dự phòng', balance: 0, target: '5000', isPercentTarget: false },
-                { id: 'f2', name: 'Máy bay', balance: 500, target: '3000', isPercentTarget: false },
-                { id: 'f3', name: 'Đầu tư', balance: -760, target: '100%F', isPercentTarget: true }
+                { id: 'f1', name: 'Dự phòng', balance: 0, target: '5000' },
+                { id: 'f2', name: 'Máy bay', balance: 500, target: '3000' },
+                { id: 'f3', name: 'Đầu tư', balance: -760, target: '100%F' }
             ],
             fundLogs: [
                 { id: 'fl1', text: '[09/12 20:35] Đầu tư: -60 (Stupid) - Last time forever' },
                 { id: 'fl2', text: '[04/12 15:38] Đầu tư: -700 (Stupid)' },
                 { id: 'fl3', text: '[03/12 15:59] Máy bay: +500 (Nmei giu)' }
             ],
+            loanTotal: -570,
             loanLogs: [
-                { id: 'll1', person: 'Vo Van Thang', amount: 10, reason: 'Mua data viettel', timestamp: '09/12 20:35', text: '[09/12 20:35] Vo Van Thang: +10 (Mua data viettel)' },
-                { id: 'll2', person: 'Nguyen Duc Nghia', amount: 35, reason: 'Chua tra xong', timestamp: '08/12 09:07', text: '[08/12 09:07] Nguyen Duc Nghia: +35 (Chua tra xong)' },
-                { id: 'll3', person: 'Dinh Manh Thuong', amount: -300, reason: '20/11', timestamp: '08/12 09:07', text: '[08/12 09:07] Dinh Manh Thuong: -300 (20/11)' },
-                { id: 'll4', person: 'Vo Van Thang', amount: -15, reason: 'Coca + Mi goi', timestamp: '04/12 15:37', text: '[04/12 15:37] Vo Van Thang: -15 (Coca + Mi goi)' },
-                { id: 'll5', person: 'Dinh Minh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', timestamp: '03/12 15:39', text: '[03/12 15:39] Dinh Minh Thuong: -300 (Tieng Nga chua tra xong)' }
+                { id: 'll1', person: 'Vo Van Thang', amount: 10, reason: 'Mua data viettel', time: '09/12 20:35', text: '[09/12 20:35] Vo Van Thang: +10 (Mua data viettel)' },
+                { id: 'll2', person: 'Nguyen Duc Nghia', amount: 35, reason: 'Chua tra xong', time: '08/12 09:07', text: '[08/12 09:07] Nguyen Duc Nghia: +35 (Chua tra xong)' },
+                { id: 'll3', person: 'Dinh Manh Thuong', amount: -300, reason: '20/11', time: '08/12 09:07', text: '[08/12 09:07] Dinh Manh Thuong: -300 (20/11)' },
+                { id: 'll4', person: 'Vo Van Thang', amount: -15, reason: 'Coca + Mi goi', time: '04/12 15:37', text: '[04/12 15:37] Vo Van Thang: -15 (Coca + Mi goi)' },
+                { id: 'll5', person: 'Dinh Minh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', time: '03/12 15:39', text: '[03/12 15:39] Dinh Minh Thuong: -300 (Tieng Nga chua tra xong)' }
             ],
             monthlyBudget: 2200,
-            calcItems: [
-                { id: 'c1', name: 'Internet', group: 'green', productName: '12THAGA70N', price: 840, months: 12, trend: '', reason: '', schedule: {} },
-                { id: 'c2', name: 'Nước xả', group: 'blue', productName: 'Nước Xả Vải DOWNY Với Hương Thơm: Nắng Mai 800ml', price: 96, months: 12, trend: '', reason: '', schedule: {} },
-                { id: 'c3', name: 'Bột giặt', group: 'blue', productName: 'Bột giặt nhiệt OMO 770g', price: 40, months: 1, trend: '', reason: '', schedule: {} },
-                { id: 'c4', name: 'Dầu gội', group: 'blue', productName: 'Dầu Gội PANTENE Nhật Bản Công Nghệ Pro-V Dưỡng Mềm Mượt Chai 450ML', price: 180, months: 5, trend: 'Đổi sang hàng nội địa 650ml', reason: 'Giá tính toán là 190k nhưng dùng được lâu hơn 1.5 lần, giảm tần suất mua 1.5 lần', schedule: {} },
-                { id: 'c5', name: 'Sữa tắm', group: 'blue', productName: 'Sữa Tắm Lifebuoy Bảo Vệ Khỏi Vi Khuẩn Gây Bệnh 1.1KG', price: 230, months: 9, trend: '', reason: '', schedule: {} },
-                { id: 'c6', name: 'Kem/Bàn chải đánh răng', group: 'blue', productName: 'Kem đánh răng P/S bảo vệ 123 180g + Bàn chải P/S thông thường', price: 60, months: 6, trend: '', reason: '', schedule: {} },
-                { id: 'c7', name: 'Tẩy trang', group: 'green', productName: 'Tẩy trang Simple 400ml', price: 170, months: 4, trend: '', reason: '', schedule: {} },
-                { id: 'c8', name: 'SRM', group: 'green', productName: 'Sữa rửa mặt Simple 150ml dịu nhẹ cho da nhạy cảm', price: 100, months: 2, trend: '', reason: '', schedule: {} },
-                { id: 'c9', name: 'Dưỡng ẩm', group: 'green', productName: 'Kem Dưỡng Ẩm Neutrogena Cung Cấp Nước Cho Da Hydro Boost Water Gel 50g', price: 240, months: 2, trend: '', reason: '', schedule: {} },
-                { id: 'c10', name: 'Bông tẩy trang', group: 'green', productName: 'Bông tẩy trang 222 miếng', price: 28, months: 7, trend: 'Đổi sang loại tốt hơn', reason: 'Giá có thể tăng thêm 20k, nhưng sẽ tiết kiệm NTT hiệu quả 30-40%', schedule: {} },
-                { id: 'c11', name: 'Differin', group: 'green', productName: 'Kem Differin Galderma điều trị mụn trứng cá (30g)', price: 180, months: 6, trend: 'Mua trực tiếp tại Long Châu', reason: 'Cắt giảm phí ship, lấy hàng', schedule: {} },
-                { id: 'c12', name: 'Trứng gà luộc', group: 'blue', productName: '', price: 360, months: 1, manualMonthly: 360, trend: 'Phương án mua tại BHX rồi tự luộc', reason: 'Cắt giảm lên đến 100k/tháng (Tuy nhiên cần phương án bảo quản hiệu quả)', schedule: {} },
-                { id: 'c13', name: 'Vé máy bay', group: 'green', productName: '', price: 300, months: 1, manualMonthly: 300, trend: '', reason: '', schedule: {} }
+            expenses: [
+                { id: 'e1', category: 'Internet', amount: 70, group: 'green', product: '12THAGA70N', calcPrice: 840, duration: '12 tháng', trend: '', reason: '', months: [true, false, false, false, false, false, false, false, false, false, false, false] },
+                { id: 'e2', category: 'Nước xả', amount: 8, group: 'blue', product: 'Nước Xả Vải DOWNY Với Hương Thơm: Nắng Mai 800ml', calcPrice: 96, duration: '12 tháng', trend: '', reason: '', months: [true, false, false, false, false, false, false, false, false, false, false, false] },
+                { id: 'e3', category: 'Bột giặt', amount: 40, group: 'blue', product: 'Bột giặt nhiệt OMO 770g', calcPrice: 40, duration: '1 tháng', trend: '', reason: '', months: [true, true, true, false, false, false, false, false, false, false, false, false] },
+                { id: 'e4', category: 'Dầu gội', amount: 36, group: 'blue', product: 'Dầu Gội PANTENE Nhật Bản Công Nghệ Pro-V Dưỡng Mềm Mượt Chai 450ML', calcPrice: 180, duration: '5 tháng', trend: 'Đổi sang hàng nội địa 650ml', reason: 'Giá tính toán là 190k nhưng dùng được lâu hơn 1.5 lần, giảm tần suất mua 1.5 lần', months: [true, false, false, false, false, true, false, false, false, false, false, false] },
+                { id: 'e5', category: 'Sữa tắm', amount: 26, group: 'blue', product: 'Sữa Tắm Lifebuoy Bảo Vệ Khỏi Vi Khuẩn Gây Bệnh 1.1KG', calcPrice: 230, duration: '9 tháng', trend: '', reason: '', months: [true, false, false, false, false, false, false, false, false, true, false, false] },
+                { id: 'e6', category: 'Kem/Bàn chải đánh răng', amount: 10, group: 'blue', product: 'Kem đánh răng P/S bảo vệ 123 180g + Bàn chải P/S thông thường', calcPrice: 60, duration: '6 tháng', trend: '', reason: '', months: [true, false, false, false, false, false, true, false, false, false, false, false] },
+                { id: 'e7', category: 'Tẩy trang', amount: 43, group: 'green', product: 'Tẩy trang Simple 400ml', calcPrice: 170, duration: '4 tháng', trend: '', reason: '', months: [true, false, false, false, true, false, false, false, true, false, false, false] },
+                { id: 'e8', category: 'SRM', amount: 50, group: 'green', product: 'Sữa rửa mặt Simple 150ml dịu nhẹ cho da nhạy cảm', calcPrice: 100, duration: '2 tháng', trend: '', reason: '', months: [true, false, true, false, true, false, false, false, false, false, false, false] },
+                { id: 'e9', category: 'Dưỡng ẩm', amount: 120, group: 'green', product: 'Kem Dưỡng Ẩm Neutrogena Cung Cấp Nước Cho Da Hydro Boost Water Gel 50g', calcPrice: 240, duration: '2 tháng', trend: '', reason: '', months: [true, false, true, false, true, false, false, false, false, false, false, false] },
+                { id: 'e10', category: 'Bông tẩy trang', amount: 4, group: 'green', product: 'Bông tẩy trang 222 miếng', calcPrice: 28, duration: '7 tháng', trend: 'Đổi sang loại tốt hơn', reason: 'Giá có thể tăng thêm 20k, nhưng sẽ tiết kiệm NTT hiệu quả 30-40%', months: [true, false, false, false, false, false, false, true, false, false, false, false] },
+                { id: 'e11', category: 'Differin', amount: 30, group: 'green', product: 'Kem Differin Galderma điều trị mụn trứng cá (30g)', calcPrice: 180, duration: '6 tháng', trend: 'Mua trực tiếp tại Long Châu', reason: 'Cắt giảm phí ship, lấy hàng', months: [true, false, false, false, false, false, true, false, false, false, false, false] },
+                { id: 'e12', category: 'Trứng gà luộc', amount: 360, group: 'blue', product: '', calcPrice: 0, duration: '', trend: 'Phương án mua tại BHX rồi tự luộc', reason: 'Cắt giảm lên đến 100k/tháng (Tuy nhiên cần phương án bảo quản hiệu quả)', months: Array(12).fill(false) },
+                { id: 'e13', category: 'Vé máy bay', amount: 300, group: 'green', product: '', calcPrice: 0, duration: '', trend: '', reason: '', months: Array(12).fill(false) }
             ],
-            runningMilestones: [
-                { id: 'm10', laps: '10V', dates: ['', '', '', ''] },
-                { id: 'm12', laps: '12V', dates: ['3.12.26'] },
-                { id: 'm13', laps: '13V', dates: [''] },
-                { id: 'm14', laps: '14V', dates: [''] },
-                { id: 'm15', laps: '15V', dates: [''] },
-                { id: 'm16', laps: '16V', dates: [''] },
-                { id: 'm18', laps: '18V', dates: [''] },
-                { id: 'm20', laps: '20V', dates: ['', '', '', '', '', ''] }
+            milestones: [
+                { id: 'm1', label: '10V', dates: ['', ''] },
+                { id: 'm2', label: '12V', dates: ['3.12.26'] },
+                { id: 'm3', label: '13V', dates: [''] },
+                { id: 'm4', label: '14V', dates: [''] },
+                { id: 'm5', label: '15V', dates: [''] },
+                { id: 'm6', label: '16V', dates: [''] },
+                { id: 'm7', label: '18V', dates: [''] },
+                { id: 'm8', label: '20V', dates: ['', '', '', '', ''] }
             ],
             workouts: [
                 { id: 'w1', group: 'Kéo', name: 'Chins up', spec: 'BWx5x11' },
                 { id: 'w2', group: 'Kéo', name: 'TbarRow', spec: '27x4x12' },
                 { id: 'w3', group: 'Kéo', name: 'Cuộn 2Đ', spec: '14x3x12' },
-                { id: 'w4', group: 'Đẩy', name: 'Dips', spec: 'BWx5x12' },
-                { id: 'w5', group: 'Đẩy', name: 'Cuộn 3Đ', spec: '7x4x8' },
-                { id: 'w6', group: 'Đẩy', name: 'Vai giữa', spec: '7x4x14' }
-            ]
+                { id: 'w4', group: 'Kéo', name: '', spec: '' },
+                { id: 'w5', group: 'Đẩy', name: 'Dips', spec: 'BWx5x12' },
+                { id: 'w6', group: 'Đẩy', name: 'Cuộn 3Đ', spec: '7x4x8' },
+                { id: 'w7', group: 'Đẩy', name: 'Vai giữa', spec: '7x4x14' },
+                { id: 'w8', group: 'Đẩy', name: '', spec: '' }
+            ],
+            updatedAt: Date.now()
         };
 
-        const RUNNING_STANDARDS = [
-            { laps: '8', time: "13'20'", tier: 'yellow' },
-            { laps: '4', time: "06'00'", tier: 'amber' },
-            { laps: '5', time: "07'30'", tier: 'amber' },
-            { laps: '6', time: "09'00'", tier: 'amber' },
-            { laps: '7', time: "10'30'", tier: 'amber' },
-            { laps: '8', time: "12'00'", tier: 'amber' },
-            { laps: '4', time: "05'40'", tier: 'orange' },
-            { laps: '5', time: "07'05'", tier: 'orange' },
-            { laps: '6', time: "08'30'", tier: 'orange' },
-            { laps: '7', time: "09'55'", tier: 'orange' },
-            { laps: '8', time: "11'20'", tier: 'orange' }
-        ];
-
-        const LOCAL_STORAGE_KEY = 'paying_xlsm_online_state_v1';
-        const FB_CONFIG_STORAGE_KEY = 'paying_xlsm_firebase_rtdb_config_v1';
-        const ACTOR_NAME_STORAGE_KEY = 'paying_xlsm_actor_name_v1';
+        const LOCAL_STORAGE_KEY = 'paying_xlsm_state_v1';
+        const SB_CONFIG_STORAGE_KEY = 'paying_xlsm_supabase_cfg_v1';
+        const ACTOR_STORAGE_KEY = 'paying_xlsm_actor_v1';
 
         let appState = structuredClone(DEFAULT_STATE);
-        let rtdbInstance = null;
-        let rtdbStateRef = null;
-        let unsubscribeRtdb = null;
-        let activeFirebaseApp = null;
+        let supabaseClient = null;
+        let supabaseChannel = null;
+        let pollingTimer = null;
+        let activeRoomId = DEFAULT_SUPABASE_CONFIG.roomId;
         let isApplyingRemoteState = false;
         let fundLogDark = true;
         let loanLogDark = true;
 
-        let pendingFundTx = null;
-        let loanFlowState = { type: 'VAY', step: 1, person: '', amount: 0 };
+        let currentLoanType = 'VAY';
+        let pendingFundAction = null;
 
-        // =========================================================================
-        // 2. HELPERS (Formatting, Toast, Confirmation, Date, Local Storage)
-        // =========================================================================
-        function formatNum(val) {
-            const n = Number(val);
-            if (isNaN(n)) return '0';
-            if (Number.isInteger(n)) return n.toLocaleString('en-US');
-            return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        function formatNowVBA() {
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const nn = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm} ${hh}:${nn}`;
+        }
+
+        function formatNumber(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
         }
 
         function escapeHtml(str) {
@@ -231,1083 +752,115 @@
                 .replace(/"/g, '&quot;');
         }
 
-        function getVbaTimestamp() {
-            const d = new Date();
-            const dd = String(d.getDate()).padStart(2, '0');
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const hh = String(d.getHours()).padStart(2, '0');
-            const nn = String(d.getMinutes()).padStart(2, '0');
-            return `${dd}/${mm} ${hh}:${nn}`;
-        }
-
-        function getTodayShortDate() {
-            const d = new Date();
-            const day = d.getDate();
-            const month = d.getMonth() + 1;
-            const yr = String(d.getFullYear()).slice(-2);
-            return `${day}.${month}.${yr}`;
-        }
-
-        function showToast(msg, type = 'success') {
+        function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
+            const toast = document.createElement('div');
             const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
-            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
-            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(msg)}</span>`;
-            container.appendChild(el);
+            toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
             setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3200);
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
         }
 
-        function askConfirm(title, message) {
-            return new Promise((resolve) => {
-                const modal = document.getElementById('confirm-modal');
-                document.getElementById('confirm-title').textContent = title;
-                document.getElementById('confirm-message').textContent = message;
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
+        function getActorPrefix() {
+            const actor = (document.getElementById('actor-name-input').value || '').trim();
+            return actor ? `{${actor}} ` : '';
+        }
 
-                const cleanup = (result) => {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                    resolve(result);
-                };
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    applyStateData(parsed);
+                }
+            } catch (e) {
+                console.warn('Could not load local state:', e);
+            }
+        }
 
-    <!-- Supabase Realtime & Full Application Logic -->
-    <script type="module">
-        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+        function applyStateData(data) {
+            if (!data || typeof data !== 'object') return;
+            appState = {
+                ...structuredClone(DEFAULT_STATE),
+                ...data,
+                funds: Array.isArray(data.funds) ? data.funds : structuredClone(DEFAULT_STATE.funds),
+                fundLogs: Array.isArray(data.fundLogs) ? data.fundLogs : [],
+                loanLogs: Array.isArray(data.loanLogs) ? data.loanLogs : [],
+                expenses: Array.isArray(data.expenses) ? data.expenses : structuredClone(DEFAULT_STATE.expenses),
+                milestones: Array.isArray(data.milestones) ? data.milestones : structuredClone(DEFAULT_STATE.milestones),
+                workouts: Array.isArray(data.workouts) ? data.workouts : structuredClone(DEFAULT_STATE.workouts),
+                loanTotal: typeof data.loanTotal === 'number' ? data.loanTotal : Number(data.loanTotal) || 0,
+                monthlyBudget: typeof data.monthlyBudget === 'number' ? data.monthlyBudget : Number(data.monthlyBudget) || 2200
+            };
+        }
 
-        // =========================================================================
-        // 1. INITIAL DEFAULT DATA (Matches User's Paying.xlsm Screenshots Exactly)
-        // =========================================================================
-        const DEFAULT_SUPABASE_CONFIG = {
-            url: 'https://kbeiuajxhjbqclfunxbp.supabase.co',
-            key: 'sb_publishable_oqlfTpS5uaS6SJ13ay0baw_4Nz00-r2',
-            roomId: 'paying-nhom-chung'
-        };
+        function saveLocalState() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Could not save local state:', e);
+            }
+        }
 
-        const DEFAULT_STATE = {
-            funds: [
-// ... existing code ... -->
-        const LOCAL_STORAGE_KEY = 'paying_xlsm_online_state_v1';
-        const SB_CONFIG_STORAGE_KEY = 'paying_xlsm_supabase_config_v1';
-        const ACTOR_NAME_STORAGE_KEY = 'paying_xlsm_actor_name_v1';
-
-        let appState = structuredClone(DEFAULT_STATE);
-        let supabaseClient = null;
-        let supabaseChannel = null;
-        let activeRoomId = DEFAULT_SUPABASE_CONFIG.roomId;
-        let isApplyingRemoteState = false;
-        let fundLogDark = true;
-        let loanLogDark = true;
-
-        let pendingFundTx = null;
-        let loanFlowState = { type: 'VAY', step: 1, person: '', amount: 0 };
-// ... existing code ... -->
         async function persistState() {
+            appState.updatedAt = Date.now();
+            appState.updatedBy = (document.getElementById('actor-name-input').value || '').trim() || 'Ẩn danh';
             saveLocalState();
-            if (!supabaseClient || isApplyingRemoteState) return;
-            try {
-                const actor = (document.getElementById('actor-name-input')?.value || '').trim() || 'Ẩn danh';
-                const payload = {
-                    ...appState,
-                    updatedAt: Date.now(),
-                    updatedBy: actor
-                };
-                const { error } = await supabaseClient
-                    .from('paying_rooms')
-                    .upsert(
-                        {
-                            room_id: activeRoomId,
-                            state: payload,
-                            updated_at: new Date().toISOString()
-                        },
-                        { onConflict: 'room_id' }
-                    );
-                if (error) throw error;
-            } catch (err) {
-                console.error('Supabase sync error:', err);
-                showToast('Lỗi ghi dữ liệu lên Supabase: ' + (err.message || err), 'error');
-            }
-        }
-
-        // =========================================================================
-        // 3. TAB NAVIGATION LOGIC
-        // =========================================================================
-        const tabButtons = document.querySelectorAll('.excel-tab-btn');
-        const tabPanels = document.querySelectorAll('.tab-panel');
-
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-tab');
-                tabButtons.forEach(b => {
-                    b.classList.remove('active-tab', 'bg-white', 'text-emerald-700', 'shadow-xs');
-                    b.classList.add('text-slate-300', 'hover:bg-slate-700');
-                });
-                btn.classList.add('active-tab', 'bg-white', 'text-emerald-700', 'shadow-xs');
-                btn.classList.remove('text-slate-300', 'hover:bg-slate-700');
-
-                tabPanels.forEach(p => {
-                    if (p.id === `tab-${target}`) {
-                        p.classList.remove('hidden');
-                    } else {
-                        p.classList.add('hidden');
-                    }
-                });
-            });
-        });
-
-        // =========================================================================
-        // 4. TAB 1 RENDERING & VBA LOGIC ("THỐNG KÊ")
-        // =========================================================================
-        function renderTabThongKe() {
-            const tbody = document.getElementById('funds-table-body');
-            tbody.innerHTML = '';
-
-            let totalFunds = 0;
-            appState.funds.forEach(fund => {
-                const bal = Number(fund.balance) || 0;
-                totalFunds += bal;
-                const balColor = bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-slate-950' : 'text-slate-700';
-
-                let targetBadge = `<span class="font-bold text-slate-900">${escapeHtml(fund.target || '—')}</span>`;
-                if (!fund.isPercentTarget && !isNaN(parseFloat(fund.target)) && parseFloat(fund.target) > 0) {
-                    const tNum = parseFloat(fund.target);
-                    const pct = Math.max(0, Math.min(100, Math.round((bal / tNum) * 100)));
-                    targetBadge = `
-                        <div class="flex flex-col items-center">
-                            <span class="font-bold text-slate-900 leading-tight">${formatNum(tNum)}</span>
-                            <div class="w-14 h-1.5 bg-amber-500/40 rounded-full overflow-hidden mt-1" title="Đạt ${pct}% mục tiêu">
-                                <div class="h-full bg-emerald-700" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-yellow-200/80 transition group';
-                tr.innerHTML = `
-                    <td class="px-3 py-2.5 border border-amber-500/40 font-bold text-slate-900 text-left">
-                        <div class="flex items-center justify-between gap-1">
-                            <span>${escapeHtml(fund.name)}</span>
-                            <div class="opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
-                                <button onclick="window.openEditFundModal('${fund.id}')" class="text-slate-600 hover:text-slate-950 p-1" title="Sửa mục"><i class="fa-solid fa-pen text-[10px]"></i></button>
-                                <button onclick="window.deleteFundItem('${fund.id}')" class="text-rose-600 hover:text-rose-800 p-1" title="Xóa mục"><i class="fa-solid fa-trash text-[10px]"></i></button>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-2 py-2.5 border border-amber-500/40 text-center font-extrabold ${balColor}">
-                        ${formatNum(bal)}
-                    </td>
-                    <td class="px-2 py-2 border border-amber-500/40 bg-yellow-200/60">
-                        <div class="flex items-center gap-1 justify-center">
-                            <input type="number" step="any" min="0" id="in-input-${fund.id}" placeholder="+Số"
-                                class="w-16 sm:w-20 px-1.5 py-1 text-center text-xs font-bold bg-white/90 border border-emerald-400 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
-                                onkeydown="if(event.key==='Enter'){window.triggerFundChange('${fund.id}','in');}">
-                            <button onclick="window.triggerFundChange('${fund.id}','in')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs" title="Xác nhận Gửi thêm">+</button>
-                        </div>
-                    </td>
-                    <td class="px-2 py-2 border border-amber-500/40 bg-yellow-200/60">
-                        <div class="flex items-center gap-1 justify-center">
-                            <input type="number" step="any" min="0" id="out-input-${fund.id}" placeholder="-Số"
-                                class="w-16 sm:w-20 px-1.5 py-1 text-center text-xs font-bold bg-white/90 border border-rose-400 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none"
-                                onkeydown="if(event.key==='Enter'){window.triggerFundChange('${fund.id}','out');}">
-                            <button onclick="window.triggerFundChange('${fund.id}','out')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-2xs" title="Xác nhận Lấy đi">-</button>
-                        </div>
-                    </td>
-                    <td class="px-2 py-2.5 border border-amber-500/40 text-center">
-                        ${targetBadge}
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('total-funds-display').textContent = `${formatNum(totalFunds)}k`;
-
-            // Render Fund Logs (Cell A6)
-            const fundLogBox = document.getElementById('fund-history-box');
-            if (!appState.fundLogs || appState.fundLogs.length === 0) {
-                fundLogBox.innerHTML = `<div class="opacity-60 italic">Chưa có lịch sử giao dịch quỹ. Nhập số vào cột "Gửi thêm" hoặc "Lấy đi" để ghi nhận.</div>`;
-            } else {
-                fundLogBox.innerHTML = appState.fundLogs.map(item => `
-                    <div class="group flex items-start justify-between gap-2 py-0.5 hover:bg-white/10 rounded px-1">
-                        <span class="break-words">${escapeHtml(item.text)}</span>
-                        <button onclick="window.deleteFundLog('${item.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-[11px] shrink-0 px-1" title="Xóa dòng lịch sử">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            // Render Loan Logs (Cell G5) & Person Summary Filter
-            const filterSelect = document.getElementById('loan-person-filter');
-            const currentFilter = filterSelect.value || 'ALL';
-            const personTotals = {};
-            let grandLoanTotal = 0;
-
-            (appState.loanLogs || []).forEach(entry => {
-                const amt = Number(entry.amount) || 0;
-                grandLoanTotal += amt;
-                const pName = (entry.person || 'Khác').trim();
-                personTotals[pName] = (personTotals[pName] || 0) + amt;
-            });
-
-            const uniquePeople = Object.keys(personTotals).sort();
-            filterSelect.innerHTML = `<option value="ALL">Tất cả mọi người (${uniquePeople.length})</option>` +
-                uniquePeople.map(p => {
-                    const net = personTotals[p];
-                    const sign = net > 0 ? '+' : '';
-                    return `<option value="${escapeHtml(p)}" ${currentFilter === p ? 'selected' : ''}>${escapeHtml(p)} (${sign}${formatNum(net)}k)</option>`;
-                }).join('');
-
-            const pillsContainer = document.getElementById('loan-person-summary-pills');
-            pillsContainer.innerHTML = uniquePeople.map(p => {
-                const net = personTotals[p];
-                const isPos = net >= 0;
-                const activeClass = currentFilter === p ? 'ring-2 ring-slate-900' : '';
-                return `
-                    <button onclick="window.setLoanFilter('${escapeHtml(p).replace(/'/g, "\\'")}')"
-                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeClass} ${isPos ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'}">
-                        ${escapeHtml(p)}: <span>${net > 0 ? '+' : ''}${formatNum(net)}</span>
-                    </button>
-                `;
-            }).join('');
-
-            const filteredLoans = currentFilter === 'ALL'
-                ? (appState.loanLogs || [])
-                : (appState.loanLogs || []).filter(l => (l.person || '').trim() === currentFilter);
-
-            const loanLogBox = document.getElementById('loan-history-box');
-            if (filteredLoans.length === 0) {
-                loanLogBox.innerHTML = `<div class="opacity-60 italic">Không có dữ liệu VAY / CHO VAY phù hợp.</div>`;
-            } else {
-                loanLogBox.innerHTML = filteredLoans.map(entry => `
-                    <div class="group flex items-start justify-between gap-2 py-0.5 hover:bg-white/10 rounded px-1">
-                        <span class="break-words">${escapeHtml(entry.text)}</span>
-                        <button onclick="window.deleteLoanLog('${entry.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-[11px] shrink-0 px-1" title="Xóa & hoàn tác khỏi TỔNG">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            const totalCell = document.getElementById('loan-grand-total');
-            totalCell.textContent = formatNum(grandLoanTotal);
-            totalCell.className = `px-4 py-2.5 text-center font-extrabold text-base sm:text-lg ${grandLoanTotal < 0 ? 'text-rose-700' : grandLoanTotal > 0 ? 'text-emerald-800' : 'text-slate-900'}`;
-        }
-
-        window.setLoanFilter = function(personName) {
-            const sel = document.getElementById('loan-person-filter');
-            sel.value = (sel.value === personName) ? 'ALL' : personName;
-            renderTabThongKe();
-        };
-
-        document.getElementById('loan-person-filter').addEventListener('change', renderTabThongKe);
-
-        window.triggerFundChange = function(fundId, direction) {
-            const inputId = direction === 'in' ? `in-input-${fundId}` : `out-input-${fundId}`;
-            const inputEl = document.getElementById(inputId);
-            const rawVal = parseFloat(inputEl.value);
-
-            if (isNaN(rawVal) || rawVal === 0) {
-                showToast('Vui lòng nhập số tiền khác 0 trước khi xác nhận!', 'error');
-                inputEl.focus();
-                return;
-            }
-
-            const amount = Math.abs(rawVal);
-            const fund = appState.funds.find(f => f.id === fundId);
-            if (!fund) return;
-
-            pendingFundTx = { fundId, direction, amount, inputEl };
-            const sign = direction === 'in' ? '+' : '-';
-            const actionText = direction === 'in' ? 'Gửi thêm vào' : 'Lấy đi từ';
-
-            document.getElementById('fund-reason-subtitle').innerHTML =
-                `Giao dịch: <strong>${actionText} ${escapeHtml(fund.name)} (${sign}${formatNum(amount)}k)</strong>`;
-            const reasonInput = document.getElementById('fund-reason-input');
-            reasonInput.value = '';
-
-            const modal = document.getElementById('fund-reason-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => reasonInput.focus(), 50);
-        };
-
-        document.getElementById('fund-reason-cancel').addEventListener('click', () => {
-            if (pendingFundTx && pendingFundTx.inputEl) pendingFundTx.inputEl.value = '';
-            pendingFundTx = null;
-            document.getElementById('fund-reason-modal').classList.add('hidden');
-            document.getElementById('fund-reason-modal').classList.remove('flex');
-        });
-
-        document.getElementById('fund-reason-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!pendingFundTx) return;
-            const { fundId, direction, amount, inputEl } = pendingFundTx;
-            const fund = appState.funds.find(f => f.id === fundId);
-            if (!fund) return;
-
-            const reasonRaw = document.getElementById('fund-reason-input').value.trim();
-            const reason = reasonRaw === '' ? 'Khong co ly do' : reasonRaw;
-            const sign = direction === 'in' ? '+' : '-';
-            fund.balance = Number(fund.balance) + (direction === 'in' ? amount : -amount);
-
-            const logLine = `[${getVbaTimestamp()}] ${getActorPrefix()}${fund.name}: ${sign}${formatNum(amount)} (${reason})`;
-            appState.fundLogs.unshift({
-                id: 'fl_' + Date.now(),
-                text: logLine
-            });
-
-            if (inputEl) inputEl.value = '';
-            pendingFundTx = null;
-            document.getElementById('fund-reason-modal').classList.add('hidden');
-            document.getElementById('fund-reason-modal').classList.remove('flex');
-
-            renderTabThongKe();
-            await persistState();
-            showToast(`Đã cập nhật ${fund.name}: ${sign}${formatNum(amount)}k`);
-        });
-
-        window.deleteFundLog = async function(logId) {
-            const ok = await askConfirm('Xóa dòng lịch sử quỹ?', 'Dòng nhật ký này sẽ bị xóa khỏi khung LỊCH SỬ QUỸ.');
-            if (!ok) return;
-            appState.fundLogs = appState.fundLogs.filter(l => l.id !== logId);
-            renderTabThongKe();
-            await persistState();
-            showToast('Đã xóa dòng lịch sử quỹ.');
-        };
-
-        document.getElementById('btn-toggle-fund-theme').addEventListener('click', () => {
-            fundLogDark = !fundLogDark;
-            const box = document.getElementById('fund-history-box');
-            box.className = fundLogDark
-                ? 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-black text-sky-400 space-y-1.5 transition-colors'
-                : 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-slate-50 text-sky-800 space-y-1.5 transition-colors';
-        });
-
-        document.getElementById('btn-toggle-loan-theme').addEventListener('click', () => {
-            loanLogDark = !loanLogDark;
-            const box = document.getElementById('loan-history-box');
-            box.className = loanLogDark
-                ? 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-black text-sky-400 space-y-1.5 transition-colors'
-                : 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-slate-50 text-sky-800 space-y-1.5 transition-colors';
-        });
-
-        // Add / Edit Fund Item Modal
-        document.getElementById('btn-add-fund-item').addEventListener('click', () => {
-            document.getElementById('fund-item-modal-title').textContent = 'Thêm mục quỹ mới';
-            document.getElementById('fund-item-id').value = '';
-            document.getElementById('fund-item-name').value = '';
-            document.getElementById('fund-item-balance').value = '0';
-            document.getElementById('fund-item-target').value = '';
-            const modal = document.getElementById('fund-item-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-
-        window.openEditFundModal = function(id) {
-            const fund = appState.funds.find(f => f.id === id);
-            if (!fund) return;
-            document.getElementById('fund-item-modal-title').textContent = 'Chỉnh sửa mục quỹ';
-            document.getElementById('fund-item-id').value = fund.id;
-            document.getElementById('fund-item-name').value = fund.name;
-            document.getElementById('fund-item-balance').value = fund.balance;
-            document.getElementById('fund-item-target').value = fund.target || '';
-            const modal = document.getElementById('fund-item-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        document.getElementById('fund-item-cancel').addEventListener('click', () => {
-            document.getElementById('fund-item-modal').classList.add('hidden');
-            document.getElementById('fund-item-modal').classList.remove('flex');
-        });
-
-        document.getElementById('fund-item-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('fund-item-id').value;
-            const name = document.getElementById('fund-item-name').value.trim();
-            const balance = parseFloat(document.getElementById('fund-item-balance').value) || 0;
-            const target = document.getElementById('fund-item-target').value.trim();
-            if (!name) return;
-
-            if (id) {
-                const f = appState.funds.find(item => item.id === id);
-                if (f) {
-                    f.name = name;
-                    f.balance = balance;
-                    f.target = target;
-                    f.isPercentTarget = target.includes('%');
-                }
-            } else {
-                appState.funds.push({
-                    id: 'f_' + Date.now(),
-                    name,
-                    balance,
-                    target,
-                    isPercentTarget: target.includes('%')
-                });
-            }
-
-            document.getElementById('fund-item-modal').classList.add('hidden');
-            document.getElementById('fund-item-modal').classList.remove('flex');
-            renderTabThongKe();
-            await persistState();
-            showToast('Đã lưu thông tin mục quỹ.');
-        });
-
-        window.deleteFundItem = async function(id) {
-            const ok = await askConfirm('Xóa mục quỹ này?', 'Mục quỹ này sẽ bị xóa khỏi bảng thống kê.');
-            if (!ok) return;
-            appState.funds = appState.funds.filter(f => f.id !== id);
-            renderTabThongKe();
-            await persistState();
-            showToast('Đã xóa mục quỹ.');
-        };
-
-        // VAY / CHO VAY 3-Step Flow (Replicates Worksheet_SelectionChange on G1:J3)
-        function openLoanFlow(type) {
-            loanFlowState = { type, step: 1, person: '', amount: 0 };
-            updateLoanModalUI();
-            const modal = document.getElementById('loan-flow-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('loan-step-input').focus(), 50);
-        }
-
-        function updateLoanModalUI() {
-            const { type, step, person, amount } = loanFlowState;
-            const isVay = type === 'VAY';
-            const sign = isVay ? '-' : '+';
-
-            document.getElementById('loan-modal-badge').textContent = `${type} - Bước ${step}/3`;
-            document.getElementById('loan-modal-badge').className = `px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${isVay ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`;
-
-            const stepTitle = document.getElementById('loan-modal-title');
-            const labelEl = document.getElementById('loan-step-label');
-            const inputEl = document.getElementById('loan-step-input');
-            const nextBtn = document.getElementById('loan-flow-next');
-            const suggestionsEl = document.getElementById('loan-person-suggestions');
-
-            inputEl.value = '';
-            suggestionsEl.innerHTML = '';
-
-            if (step === 1) {
-                stepTitle.textContent = `Nhập tên người (${type})`;
-                labelEl.textContent = `Nhap ten nguoi (${type}):`;
-                inputEl.type = 'text';
-                inputEl.placeholder = 'Ví dụ: Vo Van Thang, Dinh Manh Thuong...';
-                nextBtn.textContent = 'Tiếp tục (2/3)';
-
-                const names = [...new Set((appState.loanLogs || []).map(l => l.person).filter(Boolean))];
-                names.forEach(n => {
-                    const chip = document.createElement('button');
-                    chip.type = 'button';
-                    chip.className = 'px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-200 text-slate-700 text-[11px] font-semibold transition';
-                    chip.textContent = n;
-                    chip.onclick = () => {
-                        inputEl.value = n;
-                        inputEl.focus();
-                    };
-                    suggestionsEl.appendChild(chip);
-                });
-            } else if (step === 2) {
-                stepTitle.textContent = `Nhập số tiền (${type} - ${person})`;
-                labelEl.textContent = `Nhap so tien (${type} - ${person}) [đơn vị: nghìn đồng]:`;
-                inputEl.type = 'number';
-                inputEl.step = 'any';
-                inputEl.min = '0.01';
-                inputEl.placeholder = 'Ví dụ: 50, 300...';
-                nextBtn.textContent = 'Tiếp tục (3/3)';
-            } else if (step === 3) {
-                stepTitle.textContent = `Nhập lý do (${type} - ${person} - ${sign}${formatNum(amount)})`;
-                labelEl.textContent = `Nhap ly do (bỏ trống sẽ tự điền "Khong co ly do"):`;
-                inputEl.type = 'text';
-                inputEl.placeholder = 'Ví dụ: Mua data viettel, 20/11...';
-                nextBtn.textContent = 'Hoàn tất & Ghi sổ';
-            }
-        }
-
-        function closeLoanModal() {
-            document.getElementById('loan-flow-modal').classList.add('hidden');
-            document.getElementById('loan-flow-modal').classList.remove('flex');
-        }
-
-        document.getElementById('btn-trigger-vay').addEventListener('click', () => openLoanFlow('VAY'));
-        document.getElementById('btn-trigger-chovay').addEventListener('click', () => openLoanFlow('CHO VAY'));
-        document.getElementById('loan-flow-cancel').addEventListener('click', closeLoanModal);
-
-        document.getElementById('loan-flow-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const inputEl = document.getElementById('loan-step-input');
-            const val = inputEl.value.trim();
-
-            if (loanFlowState.step === 1) {
-                if (!val) {
-                    closeLoanModal();
-                    return;
-                }
-                loanFlowState.person = val;
-                loanFlowState.step = 2;
-                updateLoanModalUI();
-                inputEl.focus();
-            } else if (loanFlowState.step === 2) {
-                const num = parseFloat(val);
-                if (!val || isNaN(num) || num <= 0) {
-                    showToast('Số tiền không hợp lệ!', 'error');
-                    inputEl.focus();
-                    return;
-                }
-                loanFlowState.amount = Math.abs(num);
-                loanFlowState.step = 3;
-                updateLoanModalUI();
-                inputEl.focus();
-            } else if (loanFlowState.step === 3) {
-                const reason = val === '' ? 'Khong co ly do' : val;
-                const { type, person, amount } = loanFlowState;
-                const isVay = type === 'VAY';
-                const sign = isVay ? '-' : '+';
-                const signedAmount = isVay ? -amount : amount;
-                const ts = getVbaTimestamp();
-                const logText = `[${ts}] ${getActorPrefix()}${person}: ${sign}${formatNum(amount)} (${reason})`;
-
-                appState.loanLogs.unshift({
-                    id: 'll_' + Date.now(),
-                    person,
-                    amount: signedAmount,
-                    reason,
-                    timestamp: ts,
-                    text: logText
-                });
-
-                closeLoanModal();
-                renderTabThongKe();
-                await persistState();
-                showToast(`Đã ghi nhận ${type}: ${person} (${sign}${formatNum(amount)}k)`);
-            }
-        });
-
-        window.deleteLoanLog = async function(id) {
-            const ok = await askConfirm('Xóa & hoàn tác giao dịch này?', 'Dòng này sẽ bị xóa khỏi lịch sử và số tiền sẽ tự động trừ/cộng lại vào ô TỔNG.');
-            if (!ok) return;
-            appState.loanLogs = appState.loanLogs.filter(l => l.id !== id);
-            renderTabThongKe();
-            await persistState();
-            showToast('Đã xóa và cập nhật lại TỔNG.');
-        };
-
-        // =========================================================================
-        // 5. TAB 2 RENDERING & LOGIC ("TÍNH TOÁN")
-        // =========================================================================
-        function getMonthlyCost(item) {
-            if (typeof item.manualMonthly === 'number' && !isNaN(item.manualMonthly)) {
-                return item.manualMonthly;
-            }
-            const m = Math.max(1, Number(item.months) || 1);
-            return Math.round((Number(item.price) || 0) / m);
-        }
-
-        function renderTabTinhToan() {
-            const tbody = document.getElementById('calc-table-body');
-            tbody.innerHTML = '';
-
-            const budget = Number(appState.monthlyBudget) || 2200;
-            let totalMonthly = 0;
-            let totalRatio = 0;
-            let blueMonthlySum = 0;
-            let nutritionMonthlySum = 0;
-
-            appState.calcItems.forEach(item => {
-                const monthly = getMonthlyCost(item);
-                const ratio = budget > 0 ? (monthly / budget) * 100 : 0;
-
-                totalMonthly += monthly;
-                totalRatio += ratio;
-
-                if (item.group === 'blue') {
-                    blueMonthlySum += monthly;
-                }
-                if (item.name.toLowerCase().includes('trứng') || item.name.toLowerCase().includes('dinh dưỡng')) {
-                    nutritionMonthlySum += monthly;
-                }
-
-                const nameBg = item.group === 'blue'
-                    ? 'bg-sky-500 text-slate-950'
-                    : 'bg-lime-500 text-slate-950';
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition group';
-                tr.innerHTML = `
-                    <td class="px-3 py-2 border border-slate-300 font-bold text-center ${nameBg}">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="w-full text-center">${escapeHtml(item.name)}</span>
-                            <div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 bg-white/80 rounded px-1">
-                                <button onclick="window.openEditCalcModal('${item.id}')" class="text-slate-700 hover:text-black" title="Sửa"><i class="fa-solid fa-pen text-[10px]"></i></button>
-                                <button onclick="window.deleteCalcItem('${item.id}')" class="text-rose-600 hover:text-rose-800" title="Xóa"><i class="fa-solid fa-trash text-[10px]"></i></button>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${formatNum(monthly)}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center font-semibold text-slate-800">${ratio.toFixed(2)}</td>
-                    <td class="px-3 py-2 border border-slate-300 text-left text-slate-800 text-xs">${escapeHtml(item.productName || '')}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${item.price ? formatNum(item.price) : ''}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center font-medium text-slate-800">${item.productName ? `${item.months} tháng` : ''}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center text-xs text-slate-800">${escapeHtml(item.trend || '')}</td>
-                    <td class="px-3 py-2 border border-slate-300 text-left text-xs text-slate-700">${escapeHtml(item.reason || '')}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('calc-total-monthly').textContent = formatNum(totalMonthly);
-            document.getElementById('calc-total-ratio').textContent = totalRatio.toFixed(2);
-            document.getElementById('calc-monthly-budget-display').textContent = formatNum(budget);
-
-            const hygienePct = budget > 0 ? ((blueMonthlySum - nutritionMonthlySum) / budget) * 100 : 0;
-            const nutritionPct = budget > 0 ? (nutritionMonthlySum / budget) * 100 : 0;
-            document.getElementById('calc-hygiene-ratio').textContent = hygienePct.toFixed(2);
-            document.getElementById('calc-nutrition-ratio').textContent = nutritionPct.toFixed(2);
-        }
-
-        document.getElementById('btn-add-calc-item').addEventListener('click', () => {
-            document.getElementById('calc-modal-title').textContent = 'Thêm khoản chi bắt buộc';
-            document.getElementById('calc-id').value = '';
-            document.getElementById('calc-name').value = '';
-            document.getElementById('calc-group').value = 'green';
-            document.getElementById('calc-product').value = '';
-            document.getElementById('calc-price').value = '';
-            document.getElementById('calc-months').value = '1';
-            document.getElementById('calc-trend').value = '';
-            document.getElementById('calc-reason').value = '';
-            const modal = document.getElementById('calc-item-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-
-        window.openEditCalcModal = function(id) {
-            const item = appState.calcItems.find(c => c.id === id);
-            if (!item) return;
-            document.getElementById('calc-modal-title').textContent = 'Chỉnh sửa khoản chi';
-            document.getElementById('calc-id').value = item.id;
-            document.getElementById('calc-name').value = item.name;
-            document.getElementById('calc-group').value = item.group || 'green';
-            document.getElementById('calc-product').value = item.productName || '';
-            document.getElementById('calc-price').value = item.price || '';
-            document.getElementById('calc-months').value = item.months || 1;
-            document.getElementById('calc-trend').value = item.trend || '';
-            document.getElementById('calc-reason').value = item.reason || '';
-            const modal = document.getElementById('calc-item-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        document.getElementById('calc-modal-cancel').addEventListener('click', () => {
-            document.getElementById('calc-item-modal').classList.add('hidden');
-            document.getElementById('calc-item-modal').classList.remove('flex');
-        });
-
-        document.getElementById('calc-item-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('calc-id').value;
-            const name = document.getElementById('calc-name').value.trim();
-            const group = document.getElementById('calc-group').value;
-            const productName = document.getElementById('calc-product').value.trim();
-            const price = parseFloat(document.getElementById('calc-price').value) || 0;
-            const months = Math.max(1, parseInt(document.getElementById('calc-months').value, 10) || 1);
-            const trend = document.getElementById('calc-trend').value.trim();
-            const reason = document.getElementById('calc-reason').value.trim();
-
-            if (!name) return;
-
-            if (id) {
-                const item = appState.calcItems.find(c => c.id === id);
-                if (item) {
-                    item.name = name;
-                    item.group = group;
-                    item.productName = productName;
-                    item.price = price;
-                    item.months = months;
-                    item.trend = trend;
-                    item.reason = reason;
-                    delete item.manualMonthly;
-                }
-            } else {
-                appState.calcItems.push({
-                    id: 'c_' + Date.now(),
-                    name,
-                    group,
-                    productName,
-                    price,
-                    months,
-                    trend,
-                    reason,
-                    schedule: {}
-                });
-            }
-
-            document.getElementById('calc-item-modal').classList.add('hidden');
-            document.getElementById('calc-item-modal').classList.remove('flex');
             renderAll();
-            await persistState();
-            showToast('Đã lưu và cập nhật bảng Tính toán & Bản kê!');
-        });
 
-        window.deleteCalcItem = async function(id) {
-            const ok = await askConfirm('Xóa khoản chi này?', 'Khoản chi và sản phẩm liên kết ở Bản kê sẽ bị xóa.');
-            if (!ok) return;
-            appState.calcItems = appState.calcItems.filter(c => c.id !== id);
-            renderAll();
-            await persistState();
-            showToast('Đã xóa khoản chi.');
-        };
-
-        document.getElementById('btn-edit-monthly-budget').addEventListener('click', () => {
-            const current = appState.monthlyBudget || 2200;
-            const container = document.getElementById('calc-monthly-budget-display');
-            container.innerHTML = `
-                <div class="flex items-center gap-1.5">
-                    <input type="number" id="inline-budget-input" value="${current}" class="w-24 px-2 py-1 text-base font-black border border-rose-400 rounded-lg outline-none">
-                    <button id="inline-budget-save" class="px-2.5 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg">Lưu</button>
-                </div>
-            `;
-            const inp = document.getElementById('inline-budget-input');
-            inp.focus();
-            document.getElementById('inline-budget-save').onclick = async () => {
-                const val = parseFloat(inp.value);
-                if (!isNaN(val) && val > 0) {
-                    appState.monthlyBudget = val;
-                    renderTabTinhToan();
-                    await persistState();
-                    showToast(`Đã cập nhật ngân sách tháng thành ${formatNum(val)}k`);
-                }
-            };
-        });
-
-        // =========================================================================
-        // 6. TAB 3 RENDERING & LOGIC ("BẢN KÊ")
-        // =========================================================================
-        function renderTabBanKe() {
-            const tbody = document.getElementById('banke-table-body');
-            tbody.innerHTML = '';
-
-            const products = appState.calcItems.filter(c => c.productName && c.productName.trim() !== '');
-            const monthsArr = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
-
-            products.forEach((item, idx) => {
-                if (!item.schedule) item.schedule = {};
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition';
-
-                const middleCell = idx === 0
-                    ? `<td rowspan="${products.length}" class="bg-emerald-600 text-white font-extrabold text-xs tracking-widest text-center border border-slate-300 w-10 select-none" style="writing-mode: vertical-rl; transform: rotate(180deg);">DANH MỤC</td>`
-                    : '';
-
-                const monthCells = monthsArr.map(mKey => {
-                    const checked = Boolean(item.schedule[mKey]);
-                    return `
-                        <td onclick="window.toggleBanKeMonth('${item.id}', '${mKey}')"
-                            class="border border-slate-300 text-center cursor-pointer select-none transition ${checked ? 'bg-emerald-100 text-emerald-700 font-bold' : 'hover:bg-amber-50 text-slate-300'}"
-                            title="Bấm để đánh dấu mua sắm ${mKey}">
-                            ${checked ? '<i class="fa-solid fa-check text-xs"></i>' : '·'}
-                        </td>
-                    `;
-                }).join('');
-
-                tr.innerHTML = `
-                    <td class="px-3 py-2 border border-slate-300 font-medium text-slate-900 text-xs sm:text-sm">${escapeHtml(item.productName)}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${formatNum(item.price)}</td>
-                    <td class="px-2 py-2 border border-slate-300 text-center text-slate-800">${item.months} tháng</td>
-                    ${middleCell}
-                    ${monthCells}
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        window.toggleBanKeMonth = async function(calcId, monthKey) {
-            const item = appState.calcItems.find(c => c.id === calcId);
-            if (!item) return;
-            if (!item.schedule) item.schedule = {};
-            item.schedule[monthKey] = !item.schedule[monthKey];
-            renderTabBanKe();
-            await persistState();
-        };
-
-        // =========================================================================
-        // 7. TAB 4 RENDERING & LOGIC ("KẾ HOẠCH")
-        // =========================================================================
-        function renderTabKeHoach() {
-            const stdBody = document.getElementById('running-standards-body');
-            stdBody.innerHTML = '';
-
-            const blackRow = document.createElement('tr');
-            blackRow.innerHTML = `<td colspan="2" class="bg-black h-12 border border-slate-300"></td>`;
-            stdBody.appendChild(blackRow);
-
-            RUNNING_STANDARDS.forEach(row => {
-                const bg = row.tier === 'yellow'
-                    ? 'bg-yellow-300'
-                    : row.tier === 'amber'
-                        ? 'bg-amber-400'
-                        : 'bg-orange-500';
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="${bg} border border-slate-400 py-1.5 font-extrabold text-slate-950">${row.laps}</td>
-                    <td class="${bg} border border-slate-400 py-1.5 font-bold text-slate-950">${row.time}</td>
-                `;
-                stdBody.appendChild(tr);
-            });
-
-            const msBody = document.getElementById('running-milestones-body');
-            msBody.innerHTML = '';
-
-            appState.runningMilestones.forEach(ms => {
-                const subRows = ms.dates.length;
-                ms.dates.forEach((dt, idx) => {
-                    const tr = document.createElement('tr');
-                    const lapsCell = idx === 0
-                        ? `<td rowspan="${subRows}" class="border border-slate-300 font-extrabold text-base text-slate-900 bg-slate-50/70 align-middle">${escapeHtml(ms.laps)}</td>`
-                        : '';
-                    const isDone = dt && dt.trim() !== '';
-                    tr.innerHTML = `
-                        ${lapsCell}
-                        <td class="border border-slate-300 p-1 ${isDone ? 'bg-emerald-50' : ''}">
-                            <div class="flex items-center justify-center gap-1">
-                                <input type="text" value="${escapeHtml(dt)}" placeholder="dd.mm.yy"
-                                    onchange="window.updateMilestoneDate('${ms.id}', ${idx}, this.value)"
-                                    class="w-20 text-center text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 outline-none ${isDone ? 'text-emerald-800' : 'text-slate-600'}">
-                                <button onclick="window.quickStampMilestone('${ms.id}', ${idx})"
-                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700'}"
-                                    title="Đánh dấu ngày hôm nay (${getTodayShortDate()})">
-                                    <i class="fa-solid fa-check"></i>
-                                </button>
-                            </div>
-                        </td>
-                    `;
-                    msBody.appendChild(tr);
-                });
-            });
-
-            const wkBody = document.getElementById('workout-table-body');
-            wkBody.innerHTML = '';
-
-            const pullItems = appState.workouts.filter(w => w.group === 'Kéo');
-            const pushItems = appState.workouts.filter(w => w.group === 'Đẩy');
-
-            const renderWorkoutGroup = (groupLabel, list) => {
-                const totalRows = Math.max(4, list.length);
-                for (let i = 0; i < totalRows; i++) {
-                    const item = list[i];
-                    const tr = document.createElement('tr');
-                    tr.className = 'group hover:bg-slate-50';
-                    const grpCell = i === 0
-                        ? `<td rowspan="${totalRows}" class="border border-slate-300 font-extrabold text-base text-slate-900 bg-slate-50/70 align-middle">${groupLabel}</td>`
-                        : '';
-
-                    if (item) {
-                        tr.innerHTML = `
-                            ${grpCell}
-                            <td class="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900">
-                                <input type="text" value="${escapeHtml(item.name)}"
-                                    onchange="window.updateWorkoutField('${item.id}', 'name', this.value)"
-                                    class="w-full text-center font-semibold bg-transparent outline-none focus:bg-amber-50 rounded">
-                            </td>
-                            <td class="border border-slate-300 px-2 py-1.5 font-bold text-slate-800">
-                                <div class="flex items-center justify-between gap-1">
-                                    <input type="text" value="${escapeHtml(item.spec)}"
-                                        onchange="window.updateWorkoutField('${item.id}', 'spec', this.value)"
-                                        class="w-full text-center font-bold bg-transparent outline-none focus:bg-amber-50 rounded">
-                                    <button onclick="window.deleteWorkout('${item.id}')" class="opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-700 text-[10px] px-1" title="Xóa bài tập">
-                                        <i class="fa-solid fa-xmark"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        `;
-                    } else {
-                        tr.innerHTML = `
-                            ${grpCell}
-                            <td class="border border-slate-300 py-3 text-slate-300 text-xs">—</td>
-                            <td class="border border-slate-300 py-3 text-slate-300 text-xs">—</td>
-                        `;
-                    }
-                    wkBody.appendChild(tr);
-                }
-            };
-
-            renderWorkoutGroup('Kéo', pullItems);
-            renderWorkoutGroup('Đẩy', pushItems);
-        }
-
-        window.updateMilestoneDate = async function(msId, dateIdx, newVal) {
-            const ms = appState.runningMilestones.find(m => m.id === msId);
-            if (!ms) return;
-            ms.dates[dateIdx] = newVal.trim();
-            renderTabKeHoach();
-            await persistState();
-            showToast(`Đã cập nhật mốc ${ms.laps}`);
-        };
-
-        window.quickStampMilestone = async function(msId, dateIdx) {
-            const ms = appState.runningMilestones.find(m => m.id === msId);
-            if (!ms) return;
-            const cur = (ms.dates[dateIdx] || '').trim();
-            ms.dates[dateIdx] = cur ? '' : getTodayShortDate();
-            renderTabKeHoach();
-            await persistState();
-            showToast(ms.dates[dateIdx] ? `Đã đánh dấu hoàn thành ${ms.laps} (${ms.dates[dateIdx]})` : `Đã bỏ đánh dấu ${ms.laps}`);
-        };
-
-        window.updateWorkoutField = async function(wId, field, val) {
-            const w = appState.workouts.find(item => item.id === wId);
-            if (!w) return;
-            w[field] = val.trim();
-            await persistState();
-            showToast('Đã cập nhật thông số bài tập!');
-        };
-
-        document.getElementById('btn-add-workout').addEventListener('click', async () => {
-            const grpChoice = appState.workouts.filter(w => w.group === 'Kéo').length <= appState.workouts.filter(w => w.group === 'Đẩy').length ? 'Kéo' : 'Đẩy';
-            appState.workouts.push({
-                id: 'w_' + Date.now(),
-                group: grpChoice,
-                name: 'Bài tập mới',
-                spec: '10x4x12'
-            });
-            renderTabKeHoach();
-            await persistState();
-            showToast(`Đã thêm bài tập mới vào nhóm ${grpChoice} (nhấn vào tên để sửa).`);
-        });
-
-        window.deleteWorkout = async function(wId) {
-            const ok = await askConfirm('Xóa bài tập này?', 'Bài tập sẽ bị xóa khỏi lịch tập Kéo & Đẩy.');
-            if (!ok) return;
-            appState.workouts = appState.workouts.filter(w => w.id !== wId);
-            renderTabKeHoach();
-            await persistState();
-            showToast('Đã xóa bài tập.');
-        };
-
-        // =========================================================================
-        // 8. EXPORT, IMPORT JSON & SHARE ACTIONS
-        // =========================================================================
-        document.getElementById('btn-share-link').addEventListener('click', () => {
-            const url = window.location.href;
-            const tempInput = document.createElement('input');
-            tempInput.value = url;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast('Đã sao chép đường link trang web để chia sẻ!');
-            } catch (err) {
-                showToast('Hãy sao chép đường dẫn trên thanh địa chỉ trình duyệt.', 'info');
-            }
-            document.body.removeChild(tempInput);
-        });
-
-        document.getElementById('btn-export-excel').addEventListener('click', () => {
-            let csv = '\uFEFF';
-            csv += '=== SHEET 1: THONG KE QUY (DON VI: NGHIN DONG) ===\n';
-            csv += 'Muc quy,So du hien tai,Muc tieu\n';
-            appState.funds.forEach(f => {
-                csv += `"${f.name}",${f.balance},"${f.target || ''}"\n`;
-            });
-            csv += '\n=== LICH SU QUY ===\n';
-            appState.fundLogs.forEach(l => {
-                csv += `"${l.text.replace(/"/g, '""')}"\n`;
-            });
-            csv += '\n=== LICH SU VAY / CHO VAY ===\n';
-            appState.loanLogs.forEach(l => {
-                csv += `"${l.text.replace(/"/g, '""')}"\n`;
-            });
-            csv += '\n=== SHEET 2: TINH TOAN CHI PHI HANG THANG ===\n';
-            csv += 'Khoan chi bat buoc,So tien (k)/30 ngay,Ti le (%),Ten san pham,Gia tinh toan,Thoi gian (thang),Xu huong,Ly do\n';
-            const budget = Number(appState.monthlyBudget) || 2200;
-            appState.calcItems.forEach(c => {
-                const mCost = getMonthlyCost(c);
-                const ratio = ((mCost / budget) * 100).toFixed(2);
-                csv += `"${c.name}",${mCost},${ratio},"${(c.productName || '').replace(/"/g, '""')}",${c.price || 0},${c.months || 1},"${(c.trend || '').replace(/"/g, '""')}","${(c.reason || '').replace(/"/g, '""')}"\n`;
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Paying_Export_${getTodayShortDate()}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đã xuất file CSV thành công!');
-        });
-
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Paying_Backup_${getTodayShortDate()}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đã tải xuống bản sao lưu JSON!');
-        });
-
-        document.getElementById('import-json-file').addEventListener('change', (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async (ev) => {
+            if (supabaseClient && !isApplyingRemoteState) {
                 try {
-                    const imported = JSON.parse(String(ev.target.result || ''));
-                    applyStateData(imported);
-                    renderAll();
-                    await persistState();
-                    showToast('Đã nạp dữ liệu từ file JSON thành công!');
+                    const { error } = await supabaseClient
+                        .from('paying_rooms')
+                        .upsert(
+                            {
+                                room_id: activeRoomId,
+                                state: appState,
+                                updated_at: new Date().toISOString()
+                            },
+                            { onConflict: 'room_id' }
+                        );
+                    if (error) throw error;
                 } catch (err) {
-                    showToast('File JSON không hợp lệ: ' + err.message, 'error');
-                } finally {
-                    e.target.value = '';
+                    console.error('Supabase sync error:', err);
+                    showToast('Lỗi đồng bộ Supabase: ' + (err.message || JSON.stringify(err)), 'error');
                 }
-            };
-            reader.readAsText(file, 'utf-8');
-        });
-
-        function renderAll() {
-            renderTabThongKe();
-            renderTabTinhToan();
-            renderTabBanKe();
-            renderTabKeHoach();
+            }
         }
 
-        // =========================================================================
-        // 9. FIREBASE REALTIME DATABASE CONNECTION & CONFIG MODAL
-        // =========================================================================
-        // 9. SUPABASE REALTIME CONNECTION & CONFIG MODAL
-        // =========================================================================
-        function updateSyncStatusUI(mode, detailText = '') {
-            const pill = document.getElementById('sync-status-pill');
+        function updateSyncStatusUI(mode, detail = '') {
+            const badge = document.getElementById('sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
             const footerInfo = document.getElementById('footer-session-info');
 
             if (mode === 'online') {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Đang đồng bộ Supabase';
-                footerInfo.textContent = detailText || `Supabase Realtime • Phòng: ${activeRoomId}`;
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.textContent = detail || `Supabase Online • Phòng: ${activeRoomId}`;
+                footerInfo.textContent = `Đang đồng bộ trực tuyến trên Supabase (Phòng: ${activeRoomId})`;
             } else if (mode === 'connecting') {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Đang kết nối Supabase...';
-                footerInfo.textContent = detailText || 'Đang tải dữ liệu từ Supabase...';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+                text.textContent = detail || 'Đang kết nối Supabase...';
+                footerInfo.textContent = 'Đang thiết lập kết nối thời gian thực...';
             } else {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300 border border-slate-600';
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Chế độ cục bộ dự phòng';
-                footerInfo.textContent = detailText || 'Đang lưu cục bộ trên trình duyệt';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = detail || 'Chế độ cục bộ (Offline)';
+                footerInfo.textContent = detail || 'Lưu trên trình duyệt hiện tại • Bấm "Phòng Supabase" để bật đồng bộ';
             }
         }
 
         async function disconnectSupabase(markOffline = false) {
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
             if (supabaseChannel && supabaseClient) {
                 try {
                     await supabaseClient.removeChannel(supabaseChannel);
@@ -1319,6 +872,37 @@
                 localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ disabled: true }));
             }
             updateSyncStatusUI('local');
+        }
+
+        async function fetchLatestFromSupabase(silent = true) {
+            if (!supabaseClient) return;
+            try {
+                const { data: row, error } = await supabaseClient
+                    .from('paying_rooms')
+                    .select('state')
+                    .eq('room_id', activeRoomId)
+                    .maybeSingle();
+                if (error) throw error;
+                if (row && row.state) {
+                    const remoteUpdatedAt = Number(row.state.updatedAt || 0);
+                    const localUpdatedAt = Number(appState.updatedAt || 0);
+                    if (!silent || remoteUpdatedAt > localUpdatedAt) {
+                        isApplyingRemoteState = true;
+                        try {
+                            applyStateData(row.state);
+                            saveLocalState();
+                            renderAll();
+                        } finally {
+                            isApplyingRemoteState = false;
+                        }
+                    }
+                }
+                if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất từ Supabase!');
+            } catch (err) {
+                if (!silent) {
+                    showToast('Lỗi tải dữ liệu: ' + (err.message || JSON.stringify(err)), 'error');
+                }
+            }
         }
 
         async function connectSupabase(cfg) {
@@ -1336,9 +920,12 @@
             updateSyncStatusUI('connecting', `Phòng: ${roomId}`);
 
             try {
-                supabaseClient = createClient(url, key);
+                if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                    throw new Error('Không tải được thư viện Supabase từ CDN (hãy tắt Brave Shields hoặc kiểm tra mạng).');
+                }
 
-                // 1. Fetch initial state for this room
+                supabaseClient = window.supabase.createClient(url, key);
+
                 const { data: existingRow, error: fetchError } = await supabaseClient
                     .from('paying_rooms')
                     .select('state')
@@ -1375,7 +962,6 @@
                     if (insertError) throw insertError;
                 }
 
-                // 2. Subscribe to realtime changes on paying_rooms for this roomId
                 supabaseChannel = supabaseClient
                     .channel(`paying_room_${roomId}`)
                     .on(
@@ -1403,108 +989,747 @@
                         if (status === 'SUBSCRIBED') {
                             updateSyncStatusUI('online', `Supabase Online • Phòng: ${roomId}`);
                         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-                            updateSyncStatusUI('online', `Supabase (Đã lưu DB) • Phòng: ${roomId}`);
+                            updateSyncStatusUI('online', `Supabase (Tự đồng bộ) • Phòng: ${roomId}`);
                         }
                     });
+
+                pollingTimer = setInterval(() => fetchLatestFromSupabase(true), 5000);
 
                 localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ url, key, roomId, disabled: false }));
                 updateSyncStatusUI('online', `Supabase Online • Phòng: ${roomId}`);
             } catch (err) {
                 console.error('Supabase init failed:', err);
+                const errMsg = err?.message || err?.details || JSON.stringify(err);
                 supabaseClient = null;
-                updateSyncStatusUI('local', 'Lỗi kết nối Supabase — đang dùng dữ liệu cục bộ');
-                showToast('Không thể kết nối Supabase: ' + (err.message || err), 'error');
+                updateSyncStatusUI('local', `Lỗi Supabase: ${errMsg}`);
+                showToast('Lỗi Supabase: ' + errMsg, 'error');
             }
+        }
+
+        function renderThongKe() {
+            const totalFunds = appState.funds.reduce((sum, f) => sum + (Number(f.balance) || 0), 0);
+            const totalLoans = Number(appState.loanTotal) || 0;
+            const netWorth = totalFunds + totalLoans;
+
+            const elFunds = document.getElementById('stat-total-funds');
+            elFunds.textContent = `${formatNumber(totalFunds)} k`;
+            elFunds.className = `text-2xl font-extrabold mt-1 ${totalFunds < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+
+            const elLoans = document.getElementById('stat-total-loans');
+            elLoans.textContent = `${formatNumber(totalLoans)} k`;
+            elLoans.className = `text-2xl font-extrabold mt-1 ${totalLoans < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+
+            const elNet = document.getElementById('stat-net-worth');
+            elNet.textContent = `${formatNumber(netWorth)} k`;
+            elNet.className = `text-2xl font-extrabold mt-1 ${netWorth < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+
+            const tbody = document.getElementById('funds-table-body');
+            tbody.innerHTML = '';
+            appState.funds.forEach((fund, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'bg-yellow-200/80 hover:bg-yellow-200 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-900 bg-amber-300/70">
+                        <div class="flex items-center justify-between gap-1">
+                            <span>${escapeHtml(fund.name)}</span>
+                            ${idx > 2 ? `<button data-del-fund="${fund.id}" class="text-rose-600 hover:text-rose-800 text-xs cursor-pointer" title="Xóa mục"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-extrabold ${fund.balance < 0 ? 'text-rose-700' : 'text-slate-950'}">
+                        ${formatNumber(fund.balance)}
+                    </td>
+                    <td class="py-1.5 px-1.5 text-center">
+                        <input type="number" step="any" min="0" placeholder="+..." data-fund-id="${fund.id}" data-fund-action="add"
+                            class="fund-quick-input w-20 text-center bg-white/90 focus:bg-white border border-amber-400 rounded-lg py-1 px-1.5 text-xs font-bold text-emerald-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </td>
+                    <td class="py-1.5 px-1.5 text-center">
+                        <input type="number" step="any" min="0" placeholder="-..." data-fund-id="${fund.id}" data-fund-action="sub"
+                            class="fund-quick-input w-20 text-center bg-white/90 focus:bg-white border border-amber-400 rounded-lg py-1 px-1.5 text-xs font-bold text-rose-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </td>
+                    <td class="py-2 px-3 text-right font-extrabold text-slate-900 bg-amber-300/60">
+                        <input type="text" value="${escapeHtml(fund.target)}" data-fund-target="${fund.id}"
+                            class="fund-target-input w-16 text-right bg-transparent hover:bg-white/60 focus:bg-white rounded px-1 py-0.5 font-extrabold focus:outline-none">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.fund-quick-input').forEach(input => {
+                const triggerChange = () => {
+                    const val = parseFloat(input.value);
+                    if (!isNaN(val) && val !== 0) {
+                        const fundId = input.dataset.fundId;
+                        const action = input.dataset.fundAction;
+                        const fund = appState.funds.find(f => f.id === fundId);
+                        if (!fund) return;
+                        input.value = '';
+                        openFundReasonModal(fund, action, Math.abs(val));
+                    }
+                };
+                input.addEventListener('change', triggerChange);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        triggerChange();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.fund-target-input').forEach(input => {
+                input.addEventListener('change', () => {
+                    const fund = appState.funds.find(f => f.id === input.dataset.fundTarget);
+                    if (fund) {
+                        fund.target = input.value.trim();
+                        persistState();
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-del-fund]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.funds = appState.funds.filter(f => f.id !== btn.dataset.delFund);
+                    persistState();
+                });
+            });
+
+            const fundBox = document.getElementById('fund-history-box');
+            fundBox.className = `log-box font-mono text-xs sm:text-sm p-4 h-72 overflow-y-auto space-y-2 ${fundLogDark ? 'bg-slate-950 text-sky-400' : 'bg-slate-50 text-slate-800'}`;
+            fundBox.innerHTML = appState.fundLogs.length === 0
+                ? '<p class="text-slate-500 italic">Chưa có lịch sử giao dịch quỹ...</p>'
+                : appState.fundLogs.map(item => `
+                    <div class="leading-relaxed border-b ${fundLogDark ? 'border-slate-900' : 'border-slate-200'} pb-1.5 flex items-start justify-between gap-2">
+                        <span>${escapeHtml(item.text)}</span>
+                    </div>
+                `).join('');
+
+            const filterSelect = document.getElementById('loan-person-filter');
+            const currentFilter = filterSelect.value || 'ALL';
+            const personTotals = {};
+            appState.loanLogs.forEach(log => {
+                if (log.person) {
+                    personTotals[log.person] = (personTotals[log.person] || 0) + (Number(log.amount) || 0);
+                }
+            });
+
+            const peopleNames = Object.keys(personTotals);
+            filterSelect.innerHTML = `<option value="ALL">Tất cả mọi người (${appState.loanLogs.length})</option>` +
+                peopleNames.map(name => `<option value="${escapeHtml(name)}" ${currentFilter === name ? 'selected' : ''}>${escapeHtml(name)} (${personTotals[name] > 0 ? '+' : ''}${formatNumber(personTotals[name])})</option>`).join('');
+
+            const datalist = document.getElementById('known-people-list');
+            datalist.innerHTML = peopleNames.map(name => `<option value="${escapeHtml(name)}">`).join('');
+
+            const summaryBar = document.getElementById('person-summary-bar');
+            summaryBar.innerHTML = peopleNames.length === 0
+                ? '<span class="text-slate-400">Chưa có danh sách công nợ cá nhân</span>'
+                : peopleNames.map(name => {
+                    const bal = personTotals[name];
+                    const badgeColor = bal > 0 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : bal < 0 ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-slate-800 text-slate-300 border-slate-700';
+                    return `<button type="button" data-filter-person="${escapeHtml(name)}" class="px-2.5 py-1 rounded-full border text-xs font-semibold transition hover:opacity-80 cursor-pointer ${badgeColor}">
+                        ${escapeHtml(name)}: <strong>${bal > 0 ? '+' : ''}${formatNumber(bal)}k</strong>
+                    </button>`;
+                }).join('');
+
+            summaryBar.querySelectorAll('[data-filter-person]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterSelect.value = filterSelect.value === btn.dataset.filterPerson ? 'ALL' : btn.dataset.filterPerson;
+                    renderThongKe();
+                });
+            });
+
+            const filteredLoans = filterSelect.value === 'ALL'
+                ? appState.loanLogs
+                : appState.loanLogs.filter(l => l.person === filterSelect.value);
+
+            const loanBox = document.getElementById('loan-history-box');
+            loanBox.className = `log-box font-mono text-xs sm:text-sm p-4 h-72 overflow-y-auto space-y-2 ${loanLogDark ? 'bg-slate-950 text-sky-400' : 'bg-slate-50 text-slate-800'}`;
+            loanBox.innerHTML = filteredLoans.length === 0
+                ? '<p class="text-slate-500 italic">Không có lịch sử giao dịch phù hợp...</p>'
+                : filteredLoans.map(item => `
+                    <div class="leading-relaxed border-b ${loanLogDark ? 'border-slate-900' : 'border-slate-200'} pb-1.5">
+                        ${escapeHtml(item.text)}
+                    </div>
+                `).join('');
+
+            const grandTotalEl = document.getElementById('loan-grand-total');
+            grandTotalEl.textContent = formatNumber(appState.loanTotal);
+            grandTotalEl.className = `font-extrabold text-xl sm:text-2xl ${appState.loanTotal < 0 ? 'text-rose-800' : 'text-emerald-900'}`;
+        }
+
+        function renderTinhToan() {
+            const budget = Number(appState.monthlyBudget) || 2200;
+            document.getElementById('monthly-budget-input').value = budget;
+
+            let totalAmount = 0;
+            let blueAmount = 0;
+            let greenAmount = 0;
+
+            appState.expenses.forEach(item => {
+                const amt = Number(item.amount) || 0;
+                totalAmount += amt;
+                if (item.group === 'blue') blueAmount += amt;
+                else greenAmount += amt;
+            });
+
+            const totalRatio = budget > 0 ? (totalAmount / budget) * 100 : 0;
+            const blueRatio = budget > 0 ? (blueAmount / budget) * 100 : 0;
+            const greenRatio = budget > 0 ? (greenAmount / budget) * 100 : 0;
+
+            document.getElementById('expense-total-amount').textContent = formatNumber(totalAmount);
+            document.getElementById('expense-total-ratio').textContent = totalRatio.toFixed(2);
+            document.getElementById('ratio-hygiene').textContent = `${blueRatio.toFixed(2)}% (${formatNumber(blueAmount)}k)`;
+            document.getElementById('ratio-nutrition').textContent = `${greenRatio.toFixed(2)}% (${formatNumber(greenAmount)}k)`;
+
+            const expBody = document.getElementById('expenses-table-body');
+            expBody.innerHTML = '';
+            appState.expenses.forEach(item => {
+                const ratio = budget > 0 ? ((Number(item.amount) || 0) / budget) * 100 : 0;
+                const rowBg = item.group === 'blue' ? 'bg-sky-400/90 text-slate-950' : 'bg-lime-400/90 text-slate-950';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-1.5 px-3 font-bold ${rowBg}">
+                        <div class="flex items-center justify-between gap-1">
+                            <input type="text" value="${escapeHtml(item.category)}" data-exp-field="category" data-exp-id="${item.id}"
+                                class="bg-transparent w-full font-bold focus:bg-white/80 rounded px-1 focus:outline-none">
+                            <button type="button" data-toggle-group="${item.id}" class="text-[10px] px-1.5 py-0.5 rounded bg-black/10 hover:bg-black/20 font-bold cursor-pointer" title="Đổi nhóm màu">
+                                Đổi
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-1.5 px-2 text-right font-bold bg-white">
+                        <input type="number" step="any" value="${item.amount}" data-exp-field="amount" data-exp-id="${item.id}"
+                            class="w-16 text-right font-bold bg-slate-50 focus:bg-amber-50 border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-3 text-right font-semibold bg-white text-slate-700">
+                        ${ratio.toFixed(2)}
+                    </td>
+                `;
+                expBody.appendChild(tr);
+            });
+
+            const prodBody = document.getElementById('products-detail-body');
+            prodBody.innerHTML = '';
+            appState.expenses.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-3">
+                        <input type="text" value="${escapeHtml(item.product)}" placeholder="Tên sản phẩm..." data-exp-field="product" data-exp-id="${item.id}"
+                            class="w-full bg-transparent focus:bg-amber-50 rounded px-1.5 py-1 text-slate-900 font-medium focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-2 text-right">
+                        <input type="number" step="any" value="${item.calcPrice || ''}" placeholder="0" data-exp-field="calcPrice" data-exp-id="${item.id}"
+                            class="w-16 text-right bg-transparent focus:bg-amber-50 rounded px-1 py-1 font-bold text-slate-900 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-2 text-center">
+                        <input type="text" value="${escapeHtml(item.duration)}" placeholder="... tháng" data-exp-field="duration" data-exp-id="${item.id}"
+                            class="w-20 text-center bg-transparent focus:bg-amber-50 rounded px-1 py-1 text-slate-700 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-3">
+                        <input type="text" value="${escapeHtml(item.trend)}" placeholder="Ghi chú xu hướng..." data-exp-field="trend" data-exp-id="${item.id}"
+                            class="w-full bg-transparent focus:bg-amber-50 rounded px-1.5 py-1 text-slate-800 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-3">
+                        <input type="text" value="${escapeHtml(item.reason)}" placeholder="Lý do tối ưu..." data-exp-field="reason" data-exp-id="${item.id}"
+                            class="w-full bg-transparent focus:bg-amber-50 rounded px-1.5 py-1 text-slate-600 focus:outline-none">
+                    </td>
+                `;
+                prodBody.appendChild(tr);
+            });
+
+            document.querySelectorAll('[data-exp-field]').forEach(el => {
+                el.addEventListener('change', () => {
+                    const item = appState.expenses.find(e => e.id === el.dataset.expId);
+                    if (!item) return;
+                    const field = el.dataset.expField;
+                    if (field === 'amount' || field === 'calcPrice') {
+                        item[field] = parseFloat(el.value) || 0;
+                    } else {
+                        item[field] = el.value;
+                    }
+                    persistState();
+                });
+            });
+
+            document.querySelectorAll('[data-toggle-group]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = appState.expenses.find(e => e.id === btn.dataset.toggleGroup);
+                    if (item) {
+                        item.group = item.group === 'blue' ? 'green' : 'blue';
+                        persistState();
+                    }
+                });
+            });
+        }
+
+        function renderBanKe() {
+            const tbody = document.getElementById('schedule-matrix-body');
+            tbody.innerHTML = '';
+
+            appState.expenses.forEach(item => {
+                if (!item.product && !item.category) return;
+                const months = Array.isArray(item.months) && item.months.length === 12 ? item.months : Array(12).fill(false);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+
+                let monthCells = '';
+                for (let m = 0; m < 12; m++) {
+                    const checked = months[m];
+                    monthCells += `
+                        <td class="p-1 text-center border-l border-slate-200">
+                            <button type="button" data-matrix-id="${item.id}" data-month-idx="${m}"
+                                class="w-7 h-7 rounded-lg font-bold text-xs transition flex items-center justify-center mx-auto cursor-pointer ${checked ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-400'}">
+                                ${checked ? '<i class="fa-solid fa-check"></i>' : '·'}
+                            </button>
+                        </td>
+                    `;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-medium text-slate-900">${escapeHtml(item.product || item.category)}</td>
+                    <td class="py-2 px-2 text-right font-bold text-slate-800">${item.calcPrice ? formatNumber(item.calcPrice) : '-'}</td>
+                    <td class="py-2 px-2 text-center text-slate-600 whitespace-nowrap">${escapeHtml(item.duration || '-')}</td>
+                    ${monthCells}
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('[data-matrix-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = appState.expenses.find(e => e.id === btn.dataset.matrixId);
+                    const mIdx = parseInt(btn.dataset.monthIdx, 10);
+                    if (!item) return;
+                    if (!Array.isArray(item.months) || item.months.length !== 12) {
+                        item.months = Array(12).fill(false);
+                    }
+                    item.months[mIdx] = !item.months[mIdx];
+                    persistState();
+                });
+            });
+        }
+
+        function renderKeHoach() {
+            const mBody = document.getElementById('running-milestones-body');
+            mBody.innerHTML = '';
+
+            appState.milestones.forEach(m => {
+                const dates = Array.isArray(m.dates) && m.dates.length > 0 ? m.dates : [''];
+                dates.forEach((dt, dIdx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        ${dIdx === 0 ? `<td rowspan="${dates.length}" class="py-2 px-3 text-center font-extrabold text-base text-slate-900 bg-slate-50 border-r border-slate-200">${escapeHtml(m.label)}</td>` : ''}
+                        <td class="py-1.5 px-2 text-center">
+                            <input type="text" value="${escapeHtml(dt)}" placeholder="dd.mm.yy" data-ms-id="${m.id}" data-ms-idx="${dIdx}"
+                                class="w-full text-center font-semibold text-slate-800 bg-transparent focus:bg-amber-50 rounded py-1 px-2 focus:outline-none">
+                        </td>
+                    `;
+                    mBody.appendChild(tr);
+                });
+            });
+
+            mBody.querySelectorAll('[data-ms-id]').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    const ms = appState.milestones.find(x => x.id === inp.dataset.msId);
+                    const idx = parseInt(inp.dataset.msIdx, 10);
+                    if (ms && Array.isArray(ms.dates)) {
+                        ms.dates[idx] = inp.value.trim();
+                        persistState();
+                    }
+                });
+            });
+
+            const wBody = document.getElementById('workouts-body');
+            wBody.innerHTML = '';
+            appState.workouts.forEach(w => {
+                const isPull = w.group === 'Kéo';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2 px-2 text-center font-bold text-xs ${isPull ? 'bg-sky-50 text-sky-800' : 'bg-amber-50 text-amber-800'}">
+                        ${escapeHtml(w.group)}
+                    </td>
+                    <td class="py-1.5 px-2">
+                        <input type="text" value="${escapeHtml(w.name)}" placeholder="Tên bài..." data-wo-id="${w.id}" data-wo-field="name"
+                            class="w-full font-semibold text-slate-900 bg-transparent focus:bg-amber-50 rounded px-1.5 py-1 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-2">
+                        <input type="text" value="${escapeHtml(w.spec)}" placeholder="Tạ x Sets x Reps" data-wo-id="${w.id}" data-wo-field="spec"
+                            class="w-full text-center font-mono font-bold text-slate-800 bg-transparent focus:bg-amber-50 rounded px-1.5 py-1 focus:outline-none">
+                    </td>
+                `;
+                wBody.appendChild(tr);
+            });
+
+            wBody.querySelectorAll('[data-wo-id]').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    const wo = appState.workouts.find(x => x.id === inp.dataset.woId);
+                    if (wo) {
+                        wo[inp.dataset.woField] = inp.value.trim();
+                        persistState();
+                    }
+                });
+            });
+        }
+
+        function renderAll() {
+            renderThongKe();
+            renderTinhToan();
+            renderBanKe();
+            renderKeHoach();
+        }
+
+        function openLoanModal(type) {
+            currentLoanType = type;
+            const modal = document.getElementById('loan-modal');
+            const header = document.getElementById('loan-modal-header');
+            const title = document.getElementById('loan-modal-title');
+            const subtitle = document.getElementById('loan-modal-subtitle');
+            const submitBtn = document.getElementById('loan-submit-btn');
+
+            if (type === 'VAY') {
+                header.className = 'bg-rose-600 text-white px-5 py-4 flex items-center justify-between';
+                title.textContent = 'VAY (-)';
+                subtitle.textContent = 'Số tiền sẽ được trừ (-) vào Tổng công nợ';
+                submitBtn.className = 'px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold shadow cursor-pointer';
+            } else {
+                header.className = 'bg-emerald-600 text-white px-5 py-4 flex items-center justify-between';
+                title.textContent = 'CHO VAY (+)';
+                subtitle.textContent = 'Số tiền sẽ được cộng (+) vào Tổng công nợ';
+                submitBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow cursor-pointer';
+            }
+
+            document.getElementById('loan-person-input').value = '';
+            document.getElementById('loan-amount-input').value = '';
+            document.getElementById('loan-reason-input').value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('loan-person-input').focus(), 50);
+        }
+
+        function closeLoanModal() {
+            const modal = document.getElementById('loan-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openFundReasonModal(fund, action, amount) {
+            pendingFundAction = { fundId: fund.id, fundName: fund.name, action, amount };
+            const sign = action === 'add' ? '+' : '-';
+            const label = action === 'add' ? 'Gửi thêm vào' : 'Lấy đi từ';
+            document.getElementById('fund-modal-summary').textContent = `${label} ${fund.name} (${sign}${formatNumber(amount)}k)`;
+            document.getElementById('fund-reason-input').value = '';
+            const modal = document.getElementById('fund-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('fund-reason-input').focus(), 50);
+        }
+
+        function closeFundReasonModal() {
+            pendingFundAction = null;
+            const modal = document.getElementById('fund-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openDbModal() {
+            const savedCfgRaw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
+            let cfg = { ...DEFAULT_SUPABASE_CONFIG };
+            if (savedCfgRaw) {
+                try {
+                    const parsed = JSON.parse(savedCfgRaw);
+                    if (parsed.url) cfg.url = parsed.url;
+                    if (parsed.key) cfg.key = parsed.key;
+                    if (parsed.roomId) cfg.roomId = parsed.roomId;
+                } catch (_) {}
+            }
+            document.getElementById('cfg-sb-url').value = cfg.url;
+            document.getElementById('cfg-sb-key').value = cfg.key;
+            document.getElementById('cfg-room-id').value = activeRoomId || cfg.roomId;
+
+            const modal = document.getElementById('db-config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDbModal() {
+            const modal = document.getElementById('db-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportToCSV() {
+            const lines = [];
+            lines.push('=== THONG KE QUY ===');
+            lines.push('Muc quy,So du (k),Muc tieu');
+            appState.funds.forEach(f => lines.push(`"${f.name}",${f.balance},"${f.target}"`));
+            lines.push('');
+            lines.push('=== LICH SU QUY ===');
+            appState.fundLogs.forEach(l => lines.push(`"${l.text.replace(/"/g, '""')}"`));
+            lines.push('');
+            lines.push(`=== VAY / CHO VAY (TONG: ${appState.loanTotal}) ===`);
+            appState.loanLogs.forEach(l => lines.push(`"${l.text.replace(/"/g, '""')}"`));
+            lines.push('');
+            lines.push('=== TINH TOAN CHI TIEU BAT BUOC ===');
+            lines.push('Khoang chi,So tien (k),Ten san pham,Gia tinh toan,Thoi gian,Xu huong,Ly do');
+            appState.expenses.forEach(e => {
+                lines.push(`"${e.category}",${e.amount},"${(e.product || '').replace(/"/g, '""')}",${e.calcPrice || 0},"${e.duration || ''}","${(e.trend || '').replace(/"/g, '""')}","${(e.reason || '').replace(/"/g, '""')}"`);
+            });
+
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Paying_Online_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file CSV thành công!');
+        }
+
+        function exportToJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Paying_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải file sao lưu JSON!');
         }
 
         function initApp() {
             const actorInput = document.getElementById('actor-name-input');
-            try {
-                const savedActor = localStorage.getItem(ACTOR_NAME_STORAGE_KEY);
-                if (savedActor) actorInput.value = savedActor;
-            } catch (_) {}
-            actorInput.addEventListener('input', () => {
-                try {
-                    localStorage.setItem(ACTOR_NAME_STORAGE_KEY, actorInput.value.trim());
-                } catch (_) {}
+            actorInput.value = localStorage.getItem(ACTOR_STORAGE_KEY) || '';
+            actorInput.addEventListener('change', () => {
+                localStorage.setItem(ACTOR_STORAGE_KEY, actorInput.value.trim());
             });
 
             loadLocalState();
             renderAll();
 
-            // Support optional ?room=xyz query parameter for sharing specific rooms
-            const urlParams = new URLSearchParams(window.location.search);
-            const queryRoom = urlParams.get('room');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:bg-slate-700/70 cursor-pointer';
+                    });
+                    btn.className = 'tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-2 bg-amber-400 text-slate-950 shadow cursor-pointer';
 
-            const dbModal = document.getElementById('db-config-modal');
-            const openDbModal = () => {
-                let currentCfg = { ...DEFAULT_SUPABASE_CONFIG };
-                try {
-                    const saved = JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE_KEY) || '{}');
-                    if (saved.url) currentCfg.url = saved.url;
-                    if (saved.key) currentCfg.key = saved.key;
-                    if (saved.roomId) currentCfg.roomId = saved.roomId;
-                } catch (_) {}
-                if (queryRoom) currentCfg.roomId = queryRoom;
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+                });
+            });
 
-                document.getElementById('sb-url').value = currentCfg.url;
-                document.getElementById('sb-anon-key').value = currentCfg.key;
-                document.getElementById('sb-room-id').value = currentCfg.roomId;
+            document.getElementById('btn-open-vay').addEventListener('click', () => openLoanModal('VAY'));
+            document.getElementById('btn-open-chovay').addEventListener('click', () => openLoanModal('CHO VAY'));
+            document.getElementById('loan-modal-close').addEventListener('click', closeLoanModal);
+            document.getElementById('loan-cancel-btn').addEventListener('click', closeLoanModal);
+            document.getElementById('loan-person-filter').addEventListener('change', renderThongKe);
 
-                dbModal.classList.remove('hidden');
-                dbModal.classList.add('flex');
-            };
-            const closeDbModal = () => {
-                dbModal.classList.add('hidden');
-                dbModal.classList.remove('flex');
-            };
+            document.getElementById('loan-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const person = document.getElementById('loan-person-input').value.trim();
+                const rawAmt = parseFloat(document.getElementById('loan-amount-input').value);
+                if (!person || isNaN(rawAmt) || rawAmt <= 0) {
+                    showToast('Vui lòng nhập tên và số tiền hợp lệ!', 'error');
+                    return;
+                }
+                const absAmt = Math.abs(rawAmt);
+                const isVay = currentLoanType === 'VAY';
+                const sign = isVay ? '-' : '+';
+                const signedAmt = isVay ? -absAmt : absAmt;
+                const reason = document.getElementById('loan-reason-input').value.trim() || 'Khong co ly do';
+                const timeStr = formatNowVBA();
+                const actorPrefix = getActorPrefix();
+
+                const logLine = `${actorPrefix}[${timeStr}] ${person}: ${sign}${formatNumber(absAmt)} (${reason})`;
+                appState.loanLogs.unshift({
+                    id: 'll_' + Date.now(),
+                    person,
+                    amount: signedAmt,
+                    reason,
+                    time: timeStr,
+                    text: logLine
+                });
+                appState.loanTotal = (Number(appState.loanTotal) || 0) + signedAmt;
+
+                closeLoanModal();
+                persistState();
+                showToast(`Đã ghi nhận ${currentLoanType}: ${person} (${sign}${formatNumber(absAmt)}k)`);
+            });
+
+            document.getElementById('fund-modal-close').addEventListener('click', closeFundReasonModal);
+            document.getElementById('fund-cancel-btn').addEventListener('click', closeFundReasonModal);
+            document.getElementById('fund-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!pendingFundAction) return;
+                const { fundId, fundName, action, amount } = pendingFundAction;
+                const fund = appState.funds.find(f => f.id === fundId);
+                if (!fund) return;
+
+                const reason = document.getElementById('fund-reason-input').value.trim() || 'Khong co ly do';
+                const sign = action === 'add' ? '+' : '-';
+                if (action === 'add') {
+                    fund.balance = (Number(fund.balance) || 0) + amount;
+                } else {
+                    fund.balance = (Number(fund.balance) || 0) - amount;
+                }
+
+                const timeStr = formatNowVBA();
+                const actorPrefix = getActorPrefix();
+                const logLine = `${actorPrefix}[${timeStr}] ${fundName}: ${sign}${formatNumber(amount)} (${reason})`;
+                appState.fundLogs.unshift({
+                    id: 'fl_' + Date.now(),
+                    text: logLine
+                });
+
+                closeFundReasonModal();
+                persistState();
+                showToast(`Đã cập nhật quỹ ${fundName} (${sign}${formatNumber(amount)}k)`);
+            });
+
+            document.getElementById('btn-add-fund').addEventListener('click', () => {
+                const idx = appState.funds.length + 1;
+                appState.funds.push({
+                    id: 'f_' + Date.now(),
+                    name: `Quỹ mới ${idx}`,
+                    balance: 0,
+                    target: '1000'
+                });
+                persistState();
+            });
+
+            document.getElementById('btn-toggle-fund-theme').addEventListener('click', () => {
+                fundLogDark = !fundLogDark;
+                renderThongKe();
+            });
+            document.getElementById('btn-toggle-loan-theme').addEventListener('click', () => {
+                loanLogDark = !loanLogDark;
+                renderThongKe();
+            });
+
+            document.getElementById('monthly-budget-input').addEventListener('change', (e) => {
+                appState.monthlyBudget = parseFloat(e.target.value) || 2200;
+                persistState();
+            });
+            document.getElementById('btn-add-expense').addEventListener('click', () => {
+                appState.expenses.push({
+                    id: 'e_' + Date.now(),
+                    category: 'Khoản chi mới',
+                    amount: 0,
+                    group: 'green',
+                    product: '',
+                    calcPrice: 0,
+                    duration: '1 tháng',
+                    trend: '',
+                    reason: '',
+                    months: Array(12).fill(false)
+                });
+                persistState();
+            });
+
+            document.getElementById('btn-add-workout').addEventListener('click', () => {
+                const lastGroup = appState.workouts.length > 0 && appState.workouts[appState.workouts.length - 1].group === 'Kéo' ? 'Đẩy' : 'Kéo';
+                appState.workouts.push({
+                    id: 'w_' + Date.now(),
+                    group: lastGroup,
+                    name: 'Bài tập mới',
+                    spec: '0x3x10'
+                });
+                persistState();
+            });
 
             document.getElementById('btn-open-db-config').addEventListener('click', openDbModal);
             document.getElementById('db-config-close').addEventListener('click', closeDbModal);
             document.getElementById('db-config-cancel').addEventListener('click', closeDbModal);
+            document.getElementById('btn-manual-sync').addEventListener('click', () => fetchLatestFromSupabase(false));
 
             document.getElementById('db-config-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const cfg = {
-                    url: document.getElementById('sb-url').value,
-                    key: document.getElementById('sb-anon-key').value,
-                    roomId: document.getElementById('sb-room-id').value || DEFAULT_SUPABASE_CONFIG.roomId
+                    url: document.getElementById('cfg-sb-url').value,
+                    key: document.getElementById('cfg-sb-key').value,
+                    roomId: document.getElementById('cfg-room-id').value
                 };
                 closeDbModal();
                 await connectSupabase(cfg);
             });
 
-            document.getElementById('btn-disconnect-online').addEventListener('click', async () => {
+            document.getElementById('btn-disconnect-db').addEventListener('click', async () => {
                 await disconnectSupabase(true);
                 closeDbModal();
-                showToast('Đã ngắt kết nối online, chuyển sang chế độ cục bộ dự phòng.', 'info');
+                showToast('Đã chuyển sang chế độ cục bộ (Offline)', 'info');
             });
 
-            // Auto-connect to preconfigured Supabase project on startup
-            let bootCfg = { ...DEFAULT_SUPABASE_CONFIG };
-            let isManuallyDisabled = false;
-            try {
-                const savedCfg = JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE_KEY) || 'null');
-                if (savedCfg) {
-                    if (savedCfg.disabled) isManuallyDisabled = true;
-                    if (savedCfg.url) bootCfg.url = savedCfg.url;
-                    if (savedCfg.key) bootCfg.key = savedCfg.key;
-                    if (savedCfg.roomId) bootCfg.roomId = savedCfg.roomId;
+            document.getElementById('btn-copy-link').addEventListener('click', () => {
+                const url = new URL(window.location.href);
+                if (activeRoomId) {
+                    url.searchParams.set('room', activeRoomId);
                 }
-            } catch (_) {}
-            if (queryRoom) {
-                bootCfg.roomId = queryRoom;
-                isManuallyDisabled = false;
+                const tempInput = document.createElement('input');
+                tempInput.value = url.toString();
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                tempInput.remove();
+                showToast('Đã sao chép đường link chia sẻ!');
+            });
+
+            document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
+            document.getElementById('btn-export-json').addEventListener('click', exportToJSON);
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        applyStateData(parsed);
+                        persistState();
+                        showToast('Đã nạp dữ liệu từ file JSON!');
+                    } catch (_) {
+                        showToast('File JSON không hợp lệ!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('btn-reset-demo').addEventListener('click', () => {
+                appState = structuredClone(DEFAULT_STATE);
+                persistState();
+                showToast('Đã khôi phục dữ liệu mẫu mặc định từ file Excel!', 'info');
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            const savedCfgRaw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
+
+            let initialCfg = { ...DEFAULT_SUPABASE_CONFIG };
+            let isExplicitlyDisabled = false;
+
+            if (savedCfgRaw) {
+                try {
+                    const parsed = JSON.parse(savedCfgRaw);
+                    if (parsed.disabled && !roomFromUrl) {
+                        isExplicitlyDisabled = true;
+                    } else {
+                        if (parsed.url) initialCfg.url = parsed.url;
+                        if (parsed.key) initialCfg.key = parsed.key;
+                        if (parsed.roomId) initialCfg.roomId = parsed.roomId;
+                    }
+                } catch (_) {}
             }
 
-            if (!isManuallyDisabled) {
-                connectSupabase(bootCfg);
+            if (roomFromUrl) {
+                initialCfg.roomId = roomFromUrl;
+            }
+
+            if (!isExplicitlyDisabled) {
+                connectSupabase(initialCfg);
             } else {
                 updateSyncStatusUI('local');
             }
         }
 
-        window.addEventListener('load', initApp);
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
