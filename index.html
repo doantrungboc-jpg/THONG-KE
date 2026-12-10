@@ -1,135 +1,111 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paying.xlsm Online - Quản Lý Tài Chính & Kế Hoạch</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
-        }
-        .font-mono-log {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #e2e8f0;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-        /* Vertical text for Bản Kê DANH MỤC column */
-        .writing-vertical {
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Custom Modal: Fund Transaction Reason (Replaces VBA InputBox for C2:D4) -->
-    <div id="fund-reason-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-            <div class="flex items-center gap-3 mb-3">
-                <div id="fund-modal-icon" class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-piggy-bank text-lg"></i>
+<!-- ... existing code ... -->
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Paying.xlsm Online</h1>
+                            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                Đang kết nối Supabase...
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Đơn vị tài chính: nghìn đồng (k) • Đồng bộ Supabase thời gian thực</p>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900" id="fund-modal-title">Ghi chú giao dịch quỹ</h3>
-                    <p class="text-xs font-medium text-slate-500" id="fund-modal-subtitle">Gửi thêm vào Dự phòng (+100)</p>
+
+                <!-- Right Actions: Actor Name, Online DB Config, Share, Export/Import -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
+                        <i class="fa-solid fa-user text-amber-400 text-xs"></i>
+                        <input type="text" id="actor-name-input" placeholder="Tên người nhập..." class="bg-transparent text-xs font-semibold text-white placeholder-slate-400 w-24 sm:w-28 outline-none" title="Tên này sẽ gắn vào lịch sử khi nhập giao dịch">
+                    </div>
+                    <button id="btn-open-db-config" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xs">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Phòng Supabase</span>
+                    </button>
+                    <button id="btn-share-link" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Chia sẻ link</span>
+                    </button>
+                    <button id="btn-export-excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-xs">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Xuất CSV</span>
+                    </button>
+                    <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Sao lưu toàn bộ dữ liệu JSON">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden md:inline">JSON</span>
+                    </button>
+                    <label for="import-json-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition" title="Khôi phục từ file JSON sao lưu">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="hidden md:inline">Nạp JSON</span>
+                    </label>
+                    <input type="file" id="import-json-file" accept=".json,application/json" class="hidden">
                 </div>
             </div>
-            <form id="fund-reason-form" class="space-y-4 mt-4">
-                <div>
-                    <label for="fund-reason-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Nhập lý do giao dịch (để trống sẽ tự điền "Không có lý do"):
-                    </label>
-                    <input type="text" id="fund-reason-input" placeholder="VD: Lương tháng, Mua đồ, Tiết kiệm..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
-                </div>
-                <div class="flex justify-end gap-2.5 pt-2">
-                    <button type="button" id="fund-reason-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
-                    <button type="submit" id="fund-reason-submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">Xác nhận</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
-    <!-- Custom Modal: VAY / CHO VAY 3-Step Flow (Replaces VBA Worksheet_SelectionChange G1:J3) -->
-    <div id="loan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-            <!-- Header matching Excel Amber/Gold VAY - CHO VAY -->
-            <div id="loan-modal-header" class="bg-amber-400 px-6 py-4 flex items-center justify-between border-b border-amber-500">
-                <div>
-                    <span id="loan-step-badge" class="inline-block px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-1">Bước 1/3</span>
-                    <h3 class="text-lg font-black text-slate-900 tracking-tight" id="loan-modal-title">VAY (- Tiền)</h3>
+            <!-- Excel Sheet Tabs Navigation (4 Main Sheets) -->
+<!-- ... existing code ... -->
+    <!-- Custom Modal: Firebase Realtime Database Online Sync Config -->
+    <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-bolt text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Cấu Hình Đồng Bộ Trực Tuyến (Firebase RTDB)</h3>
+                        <p class="text-xs text-slate-500">Nhiều người cùng mở link &amp; nhập liệu thời gian thực</p>
+                    </div>
                 </div>
-                <button type="button" id="loan-modal-close" class="w-8 h-8 rounded-lg bg-amber-500/40 hover:bg-amber-500/70 text-slate-900 flex items-center justify-center transition">
+                <button type="button" id="db-config-close" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+    <!-- Custom Modal: Supabase Online Sync Config -->
+    <div id="db-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Cấu Hình Đồng Bộ Supabase Realtime</h3>
+                        <p class="text-xs text-slate-500">Đã cấu hình sẵn dự án Supabase của bạn</p>
+                    </div>
+                </div>
+                <button type="button" id="db-config-close" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="loan-step-form" class="p-6 space-y-4">
-                <!-- Step 1: Person Name -->
-                <div id="loan-step-1">
-                    <label for="loan-person-input" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        Bước 1/3: Nhập tên người giao dịch *
-                    </label>
-                    <input type="text" id="loan-person-input" list="known-people-list" placeholder="VD: Vo Van Thang, Dinh Manh Thuong..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
-                    <datalist id="known-people-list"></datalist>
-                    <p class="text-[11px] text-slate-500 mt-1.5">Gợi ý: Có thể chọn nhanh tên người đã từng giao dịch hoặc gõ tên mới.</p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 mb-4 leading-relaxed">
+                <strong>Sẵn sàng dùng chung:</strong> Mọi người chỉ cần mở cùng đường link (hoặc nhập cùng <strong>Room ID</strong>) là dữ liệu sẽ tự động đọc/ghi lên bảng <code class="font-bold">paying_rooms</code> trên Supabase theo thời gian thực.
+            </div>
+
+            <form id="db-config-form" class="space-y-3">
+                <div>
+                    <label for="sb-url" class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL *</label>
+                    <input type="url" id="sb-url" placeholder="https://kbeiuajxhjbqclfunxbp.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
 
-                <!-- Step 2: Amount (k) -->
-                <div id="loan-step-2" class="hidden">
-                    <div class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-                        Đối tượng: <span id="loan-preview-person" class="font-bold"></span>
-                    </div>
-                    <label for="loan-amount-input" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        Bước 2/3: Nhập số tiền (Đơn vị: nghìn đồng - k) *
-                    </label>
-                    <input type="number" id="loan-amount-input" min="0.1" step="any" placeholder="VD: 300 (tức 300k)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                <div>
+                    <label for="sb-anon-key" class="block text-xs font-bold text-slate-700 mb-1">Publishable / Anon Key *</label>
+                    <input type="text" id="sb-anon-key" placeholder="sb_publishable_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
 
-                <!-- Step 3: Reason -->
-                <div id="loan-step-3" class="hidden">
-                    <div class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-                        <span id="loan-preview-summary" class="font-bold"></span>
-                    </div>
-                    <label for="loan-reason-input" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        Bước 3/3: Nhập lý do (để trống = "Không có lý do")
-                    </label>
-                    <input type="text" id="loan-reason-input" placeholder="VD: Mua data viettel, Chua tra xong..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                <div>
+                    <label for="sb-room-id" class="block text-xs font-bold text-slate-700 mb-1">Room ID (Mã phòng dùng chung) *</label>
+                    <input type="text" id="sb-room-id" placeholder="paying-nhom-chung" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-log font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Bản ghi lưu trên bảng: <code class="text-slate-700">paying_rooms (room_id)</code></p>
                 </div>
 
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <button type="button" id="loan-back-btn" class="hidden px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2 flex-wrap">
+                    <button type="button" id="btn-disconnect-online" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                        Ngắt kết nối (Về cục bộ)
                     </button>
-                    <div class="flex gap-2 ml-auto">
-                        <button type="button" id="loan-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hủy</button>
-                        <button type="submit" id="loan-next-btn" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-500 shadow-xs transition">
-                            Tiếp tục <i class="fa-solid fa-arrow-right ml-1"></i>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" id="db-config-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-500 shadow-xs transition">
+                            <i class="fa-solid fa-link mr-1"></i> Kết nối &amp; Đồng bộ
                         </button>
                     </div>
                 </div>
@@ -137,547 +113,27 @@
         </div>
     </div>
 
-    <!-- Custom Modal: Add/Edit Fund Item -->
-    <div id="fund-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-            <h3 class="text-lg font-bold text-slate-900 mb-4" id="fund-item-modal-title">Thêm / Sửa mục Quỹ</h3>
-            <form id="fund-item-form" class="space-y-4">
-                <input type="hidden" id="fund-item-edit-id">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên mục quỹ *</label>
-                    <input type="text" id="fund-item-name" required placeholder="VD: Dự phòng, Máy bay, Đầu tư..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Số dư hiện có (k)</label>
-                        <input type="number" step="any" id="fund-item-balance" required value="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Mục tiêu (số k hoặc chữ như 100%F)</label>
-                        <input type="text" id="fund-item-target" required placeholder="VD: 5000 hoặc 100%F" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" id="fund-item-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-500">Lưu mục quỹ</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Custom Modal: Add/Edit Expense & Product Item (Tab Tính toán) -->
-    <div id="calc-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <h3 class="text-lg font-bold text-slate-900 mb-4" id="calc-modal-title">Thêm / Sửa Khoản Chi & Sản Phẩm</h3>
-            <form id="calc-item-form" class="space-y-3.5">
-                <input type="hidden" id="calc-edit-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Khoản chi bắt buộc *</label>
-                        <input type="text" id="calc-category-name" required placeholder="VD: Dầu gội, Trứng gà luộc..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm & Màu phân loại *</label>
-                        <select id="calc-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-rose-500">
-                            <option value="hang_thang_green">Hàng tháng / Skincare (Xanh lá)</option>
-                            <option value="ve_sinh_blue">Vệ sinh (Xanh dương)</option>
-                            <option value="dinh_duong_blue">Dinh dưỡng (Xanh dương)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên sản phẩm cụ thể</label>
-                    <input type="text" id="calc-product-name" placeholder="VD: Dầu Gội PANTENE Nhật Bản 450ML..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Giá tính toán (k)</label>
-                        <input type="number" step="any" min="0" id="calc-price" placeholder="VD: 180" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:ring-2 focus:ring-rose-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Thời gian (tháng)</label>
-                        <input type="number" step="any" min="0.1" id="calc-months" placeholder="VD: 5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:ring-2 focus:ring-rose-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Số tiền (k)/30 ngày *</label>
-                        <input type="number" step="any" min="0" id="calc-monthly-cost" required placeholder="Tự tính hoặc nhập" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-rose-600 bg-rose-50/40 outline-none focus:ring-2 focus:ring-rose-500">
-                    </div>
-                </div>
-                <p class="text-[11px] text-slate-500">* Mẹo: Khi nhập Giá tính toán và Thời gian (tháng), hệ thống tự động chia lấy Số tiền (k)/30 ngày.</p>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Xu hướng tối ưu</label>
-                    <input type="text" id="calc-trend" placeholder="VD: Đổi sang hàng nội địa 650ml..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lý do tối ưu</label>
-                    <textarea id="calc-reason" rows="2" placeholder="VD: Dùng được lâu hơn 1.5 lần, giảm tần suất mua..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-rose-500 resize-none"></textarea>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" id="calc-modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">Lưu khoản chi</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- Confirmation Dialog Modal -->
-    <div id="confirm-dialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
-            <h3 class="text-base font-bold text-slate-900 mb-2" id="confirm-dialog-title">Xác nhận thao tác</h3>
-            <p class="text-sm text-slate-600 mb-5" id="confirm-dialog-msg">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="confirm-dialog-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                <button id="confirm-dialog-ok" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">Đồng ý</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Top Application Bar -->
-    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
-                <!-- App Title & Firebase Sync Status -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-lg shadow-sm">
-                        <i class="fa-solid fa-file-excel"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Paying.xlsm Online</h1>
-                            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                                Đang kết nối...
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 hidden sm:block">Đồng bộ thời gian thực • Đơn vị tài chính: nghìn đồng (k)</p>
-                    </div>
-                </div>
-
-                <!-- Right Actions: Share Link, Export JSON/Excel, Reset Default -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button id="btn-share-link" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
-                        <i class="fa-solid fa-share-nodes"></i>
-                        <span>Chia sẻ link</span>
-                    </button>
-                    <button id="btn-export-excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-xs">
-                        <i class="fa-solid fa-file-csv"></i>
-                        <span>Xuất Excel (CSV)</span>
-                    </button>
-                    <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Sao lưu toàn bộ dữ liệu JSON">
-                        <i class="fa-solid fa-download"></i>
-                        <span class="hidden md:inline">Sao lưu JSON</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Excel Sheet Tabs Navigation (4 Main Sheets) -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0 border-t border-slate-800/80" aria-label="Sheet Tabs">
-                <button data-tab="thong-ke" class="sheet-tab-btn active px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t-2 border-amber-400 bg-slate-100 text-slate-900 flex items-center gap-2 whitespace-nowrap transition">
-                    <i class="fa-solid fa-chart-pie text-amber-600"></i>
-                    <span>Thống kê</span>
-                </button>
-                <button data-tab="tinh-toan" class="sheet-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-t-2 border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition">
-                    <i class="fa-solid fa-calculator text-rose-400"></i>
-                    <span>Tính toán</span>
-                </button>
-                <button data-tab="ban-ke" class="sheet-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-t-2 border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition">
-                    <i class="fa-solid fa-table-cells text-emerald-400"></i>
-                    <span>Bản kê</span>
-                </button>
-                <button data-tab="ke-hoach" class="sheet-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-t-2 border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition">
-                    <i class="fa-solid fa-person-running text-sky-400"></i>
-                    <span>Kế hoạch</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Main Content Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        <!-- ===================================================================== -->
-        <!-- TAB 1: THỐNG KÊ (Quỹ & Mục tiêu + VAY / CHO VAY + Terminal Logs)      -->
-        <!-- ===================================================================== -->
-        <section id="tab-thong-ke" class="tab-panel space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                <!-- LEFT AREA (Cols A:E): Bảng Quỹ & Mục tiêu + LỊCH SỬ QUỸ -->
-                <div class="lg:col-span-6 space-y-4">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <!-- Top Banner matching Excel Row 1 -->
-                        <div class="bg-amber-400 px-4 py-3 flex items-center justify-between border-b border-amber-500">
-                            <div class="flex items-center gap-2">
-                                <span class="font-extrabold text-slate-950 text-sm sm:text-base">Đơn vị chung: nghìn đồng (k)</span>
-                            </div>
-                            <button id="btn-add-fund-item" class="px-3 py-1 rounded-lg bg-slate-900 text-amber-300 hover:bg-slate-800 text-xs font-bold transition">
-                                <i class="fa-solid fa-plus mr-1"></i> Thêm quỹ
-                            </button>
-                        </div>
-
-                        <!-- Funds Table (Columns: Mục quỹ | Hiện có | Gửi thêm | Lấy đi | Mục tiêu) -->
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-amber-200/80 border-b border-amber-300 text-xs font-extrabold text-slate-900">
-                                        <th class="py-2.5 px-3">Mục quỹ</th>
-                                        <th class="py-2.5 px-3 text-right">Hiện có</th>
-                                        <th class="py-2.5 px-3 text-center">Gửi thêm (+)</th>
-                                        <th class="py-2.5 px-3 text-center">Lấy đi (-)</th>
-                                        <th class="py-2.5 px-3 text-right">Mục tiêu</th>
-                                        <th class="py-2.5 px-2 text-center w-10"></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="funds-tbody" class="divide-y divide-slate-200 text-sm">
-                                    <!-- Populated dynamically -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- LỊCH SỬ QUỸ (Cell A6 terminal style) -->
-                    <div class="rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
-                        <div class="bg-amber-400 px-4 py-2.5 flex items-center justify-between border-b border-amber-500">
-                            <h2 class="font-black text-slate-950 text-sm tracking-wide uppercase flex items-center gap-2">
-                                <i class="fa-solid fa-clock-rotate-left"></i>
-                                LỊCH SỬ QUỸ (A6)
-                            </h2>
-                            <div class="flex items-center gap-2">
-                                <button id="toggle-fund-log-theme" class="px-2.5 py-1 rounded-lg bg-slate-900/90 text-cyan-300 text-[11px] font-semibold hover:bg-slate-800 transition" title="Đổi giao diện nền tối / sáng">
-                                    <i class="fa-solid fa-circle-half-stroke mr-1"></i> Nền tối/sáng
-                                </button>
-                            </div>
-                        </div>
-                        <div id="fund-history-box" class="bg-slate-950 text-cyan-400 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[380px] overflow-y-auto space-y-2 leading-relaxed">
-                            <!-- Fund history log lines -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT AREA (Cols G:J): VAY / CHO VAY + LỊCH SỬ + TỔNG + Tổng hợp công nợ -->
-                <div class="lg:col-span-6 space-y-4">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-4">
-                        <!-- Big Yellow-Orange Buttons matching Excel G1:H3 & I1:J3 -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <button id="btn-trigger-vay" class="group relative py-5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] border-2 border-slate-900 shadow-sm transition flex flex-col items-center justify-center cursor-pointer">
-                                <span class="text-2xl sm:text-3xl font-black text-slate-950 tracking-wider">VAY</span>
-                                <span class="text-[11px] font-bold text-rose-800 mt-1 bg-amber-300/80 px-2 py-0.5 rounded-md">Hệ số âm (-) • Bấm nhập 3 bước</span>
-                            </button>
-                            <button id="btn-trigger-chovay" class="group relative py-5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] border-2 border-slate-900 shadow-sm transition flex flex-col items-center justify-center cursor-pointer">
-                                <span class="text-2xl sm:text-3xl font-black text-slate-950 tracking-wider">CHO VAY</span>
-                                <span class="text-[11px] font-bold text-emerald-900 mt-1 bg-amber-300/80 px-2 py-0.5 rounded-md">Hệ số dương (+) • Bấm nhập 3 bước</span>
-                            </button>
-                        </div>
-
-                        <!-- LỊCH SỬ VAY / CHO VAY (Cell G5) -->
-                        <div class="rounded-xl border border-slate-300 overflow-hidden">
-                            <div class="bg-amber-400 px-4 py-2 flex items-center justify-between border-b border-slate-900">
-                                <h2 class="font-black text-slate-950 text-sm tracking-wide uppercase">LỊCH SỬ (G5)</h2>
-                                <div class="flex items-center gap-2">
-                                    <select id="loan-person-filter" class="bg-white/95 text-slate-900 text-xs font-semibold px-2.5 py-1 rounded-lg border border-amber-600 outline-none">
-                                        <option value="all">Tất cả mọi người</option>
-                                    </select>
-                                    <button id="toggle-loan-log-theme" class="px-2 py-1 rounded-lg bg-slate-900 text-cyan-300 text-[11px] font-semibold hover:bg-slate-800" title="Đổi nền tối/sáng">
-                                        <i class="fa-solid fa-circle-half-stroke"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div id="loan-history-box" class="bg-slate-950 text-cyan-400 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[360px] overflow-y-auto space-y-2 leading-relaxed">
-                                <!-- Loan history lines -->
-                            </div>
-
-                            <!-- TỔNG Row (Cell G16:I16) -->
-                            <div class="bg-amber-400 border-t-2 border-slate-900 px-4 py-3 flex items-center justify-between">
-                                <span class="font-black text-slate-950 text-base tracking-wider">TỔNG (H16)</span>
-                                <span id="loan-total-display" class="text-xl sm:text-2xl font-black text-slate-950 font-mono-log">-570</span>
-                            </div>
-                        </div>
-
-                        <!-- Smart Debt Summary by Person (Tiện ích đối chiếu công nợ bạn bè) -->
-                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-users-viewfinder text-amber-600"></i>
-                                    Tổng hợp công nợ từng người (Tự động tính)
-                                </h3>
-                                <span class="text-[11px] text-slate-500">Bấm tên để lọc</span>
-                            </div>
-                            <div id="person-debt-summary" class="flex flex-wrap gap-2">
-                                <!-- Pills generated from loan logs -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 2: TÍNH TOÁN (Chi phí bắt buộc & Tối ưu sản phẩm)                 -->
-        <!-- ===================================================================== -->
-        <section id="tab-tinh-toan" class="tab-panel hidden space-y-6">
-            <!-- Top Summary Metrics Bar (Hàng tháng 2200, Vệ sinh 16.68%, Dinh dưỡng 16.36%, Còn dư) -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-500 uppercase">Hàng tháng (B17)</span>
-                        <button id="btn-edit-monthly-budget" class="text-xs text-rose-600 hover:underline font-semibold">Sửa</button>
-                    </div>
-                    <div class="text-2xl font-black text-slate-900 mt-1" id="calc-monthly-budget-display">2200 k</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Ngân sách chuẩn 30 ngày</div>
-                </div>
-
-                <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-2xs">
-                    <span class="text-xs font-bold text-slate-400 uppercase">Tổng chi bắt buộc</span>
-                    <div class="flex items-baseline gap-2 mt-1">
-                        <span class="text-2xl font-black text-cyan-400" id="calc-total-cost-display">1097 k</span>
-                        <span class="text-sm font-bold text-amber-400" id="calc-total-pct-display">(49.86%)</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Tổng cột B15 & C15</div>
-                </div>
-
-                <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200 shadow-2xs">
-                    <span class="text-xs font-bold text-sky-800 uppercase">Tỉ lệ Vệ sinh (B18)</span>
-                    <div class="text-2xl font-black text-sky-700 mt-1" id="calc-hygiene-pct-display">16.68%</div>
-                    <div class="text-[11px] text-sky-600 mt-0.5" id="calc-hygiene-sum-display">367k / tháng</div>
-                </div>
-
-                <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200 shadow-2xs">
-                    <span class="text-xs font-bold text-sky-800 uppercase">Tỉ lệ Dinh dưỡng (B19)</span>
-                    <div class="text-2xl font-black text-sky-700 mt-1" id="calc-nutrition-pct-display">16.36%</div>
-                    <div class="text-[11px] text-sky-600 mt-0.5" id="calc-nutrition-sum-display">360k / tháng</div>
-                </div>
-
-                <div class="col-span-2 lg:col-span-1 bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-2xs">
-                    <span class="text-xs font-bold text-emerald-800 uppercase">Số tiền dư còn lại</span>
-                    <div class="text-2xl font-black text-emerald-700 mt-1" id="calc-remaining-display">1103 k</div>
-                    <div class="text-[11px] text-emerald-600 mt-0.5" id="calc-remaining-pct-display">50.14% ngân sách</div>
-                </div>
-            </div>
-
-            <!-- Main Table matching Sheet "Tính toán" -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Bảng Tính Toán Chi Phí Bắt Buộc & Tối Ưu Sản Phẩm</h2>
-                        <p class="text-xs text-slate-500">Tự động tính Tỉ lệ (%) so với ngân sách tháng và chi phí 30 ngày (= Giá tính toán / Thời gian tháng)</p>
-                    </div>
-                    <button id="btn-add-calc-item" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
-                        <i class="fa-solid fa-plus mr-1.5"></i> Thêm khoản chi / sản phẩm
-                    </button>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                            <tr class="bg-red-600 text-white font-bold uppercase text-[11px] tracking-wider">
-                                <th class="py-3 px-3.5 border-r border-red-500">Khoản chi bắt buộc</th>
-                                <th class="py-3 px-3 text-right border-r border-red-500 whitespace-nowrap">Số tiền (k)/30 ngày</th>
-                                <th class="py-3 px-3 text-right border-r border-red-500 whitespace-nowrap">Tỉ lệ (%)</th>
-                                <th class="py-3 px-3.5 border-r border-red-500 min-w-[210px]">Tên sản phẩm</th>
-                                <th class="py-3 px-3 text-right border-r border-red-500 whitespace-nowrap">Giá tính toán (k)</th>
-                                <th class="py-3 px-3 text-center border-r border-red-500 whitespace-nowrap">Thời gian</th>
-                                <th class="py-3 px-3.5 border-r border-red-500 min-w-[170px] bg-slate-800">Xu hướng</th>
-                                <th class="py-3 px-3.5 border-r border-red-500 min-w-[220px] bg-slate-800">Lý do</th>
-                                <th class="py-3 px-2.5 text-center bg-slate-900">Sửa/Xóa</th>
-                            </tr>
-                        </thead>
-                        <tbody id="calc-tbody" class="divide-y divide-slate-200">
-                            <!-- Rows populated dynamically -->
-                        </tbody>
-                        <tfoot>
-                            <tr class="bg-slate-950 text-cyan-400 font-black text-sm">
-                                <td class="py-3 px-3.5 text-white">TỔNG CỘNG (Dòng 15)</td>
-                                <td class="py-3 px-3 text-right font-mono-log" id="calc-tfoot-sum">1097</td>
-                                <td class="py-3 px-3 text-right font-mono-log" id="calc-tfoot-pct">49.86%</td>
-                                <td colspan="6" class="py-3 px-3.5 text-xs font-normal text-slate-400">
-                                    Màu xanh lá: Hàng tháng / Skincare • Màu xanh dương: Vệ sinh & Dinh dưỡng
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 3: BẢN KÊ (Danh mục sản phẩm & Lưới theo dõi theo thời gian)       -->
-        <!-- ===================================================================== -->
-        <section id="tab-ban-ke" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Bản Kê Danh Mục Sản Phẩm & Lịch Sử Mua/Dùng Theo Thời Gian</h2>
-                        <p class="text-xs text-slate-500">Danh sách sản phẩm tự động liên kết với tab Tính toán. Bấm vào các ô Tháng (T1 - T12) để đánh dấu hoặc ghi chú lần mua sắm.</p>
-                    </div>
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">
-                            <i class="fa-solid fa-check"></i> Đã mua / Đang dùng
-                        </span>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                            <tr>
-                                <th class="py-3 px-3.5 bg-red-600 text-white font-bold border-r border-red-500 min-w-[230px]">Tên sản phẩm</th>
-                                <th class="py-3 px-3 bg-red-600 text-white font-bold text-right border-r border-red-500 whitespace-nowrap">Giá tính toán</th>
-                                <th class="py-3 px-3 bg-red-600 text-white font-bold text-center border-r border-red-500 whitespace-nowrap">Thời gian</th>
-                                <th class="py-3 px-2 bg-emerald-600 text-white font-black text-center w-9">DM</th>
-                                <th colspan="12" class="py-2 px-3 bg-red-600 text-white font-bold text-center tracking-wider uppercase">Thời gian theo dõi (Tháng 1 → Tháng 12)</th>
-                            </tr>
-                            <tr class="bg-slate-100 border-b border-slate-300 text-[11px] font-bold text-slate-700">
-                                <th colspan="3" class="py-1.5 px-3.5 text-slate-500 font-normal">Đồng bộ tự động từ Sheet Tính toán</th>
-                                <th class="bg-emerald-600"></th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T1</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T2</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T3</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T4</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T5</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T6</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T7</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T8</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T9</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T10</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T11</th>
-                                <th class="py-1.5 px-2 text-center border-l border-slate-200 min-w-[44px]">T12</th>
-                            </tr>
-                        </thead>
-                        <tbody id="banke-tbody" class="divide-y divide-slate-200">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 4: KẾ HOẠCH (Chạy bộ & Tập luyện Gym Kéo / Đẩy)                   -->
-        <!-- ===================================================================== -->
-        <section id="tab-ke-hoach" class="tab-panel hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                <!-- LEFT: Chạy bộ (Bảng mức tiêu chuẩn + Hướng dẫn + Bảng mốc hoàn thành 10V - 20V) -->
-                <div class="lg:col-span-7 space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="bg-sky-500 px-4 py-3 text-slate-950 font-black text-base flex items-center justify-between">
-                            <span><i class="fa-solid fa-person-running mr-2"></i>KẾ HOẠCH CHẠY BỘ</span>
-                            <span class="text-xs font-bold bg-white/80 px-2.5 py-0.5 rounded-full">Bấm ô Ngày HT để đánh dấu hoàn thành</span>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-                            <!-- Col 1: Mức vòng & Thời gian yêu cầu (A:B) -->
-                            <div class="md:col-span-4">
-                                <table class="w-full text-center border-collapse text-xs sm:text-sm">
-                                    <thead>
-                                        <tr class="bg-sky-400 text-slate-950 font-extrabold border-b border-slate-300">
-                                            <th class="py-2 px-2 border-r border-sky-500">Số vòng</th>
-                                            <th class="py-2 px-2">Thời gian</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="running-standards-tbody" class="divide-y divide-slate-200 font-bold">
-                                        <!-- Yellow & Orange rows matching Excel -->
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <!-- Col 2: Hướng dẫn (C:D) -->
-                            <div class="md:col-span-4 p-4 bg-slate-50/70 flex flex-col justify-center">
-                                <h3 class="text-sm font-extrabold text-slate-900 text-center mb-2.5">Hướng dẫn</h3>
-                                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed text-justify">
-                                    Mốc được coi là hoàn thành khi có thể giữ đúng số vòng, thời gian yêu cầu trong <strong>2 buổi chạy liên tiếp</strong>. Số vòng chạy tổng ở cột bên mỗi buổi, số vòng tự do là số vòng ngoài mức yêu cầu.
-                                </p>
-                            </div>
-
-                            <!-- Col 3: Bảng mốc Số vòng & Ngày HT (E:F) -->
-                            <div class="md:col-span-4">
-                                <table class="w-full text-center border-collapse text-xs sm:text-sm">
-                                    <thead>
-                                        <tr class="bg-slate-100 text-slate-900 font-extrabold border-b border-slate-300">
-                                            <th class="py-2 px-2 border-r border-slate-200 w-1/3">Số vòng</th>
-                                            <th class="py-2 px-2">Ngày HT</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="running-milestones-tbody" class="divide-y divide-slate-200">
-                                        <!-- 10V, 12V (3.12.26), 13V..20V -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT: Lịch tập Gym Kéo & Đẩy (G:I) -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="bg-slate-900 px-4 py-3 text-white flex items-center justify-between">
-                            <span class="font-extrabold text-sm sm:text-base flex items-center gap-2">
-                                <i class="fa-solid fa-dumbbell text-amber-400"></i>
-                                LỊCH TẬP GYM (KÉO & ĐẨY)
-                            </span>
-                            <button id="btn-add-workout" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold transition">
-                                <i class="fa-solid fa-plus mr-1"></i> Thêm bài
-                            </button>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-center border-collapse text-xs sm:text-sm">
-                                <thead>
-                                    <tr class="bg-slate-100 border-b border-slate-300 font-extrabold text-slate-900">
-                                        <th class="py-2.5 px-3 border-r border-slate-200 w-20">Nhóm</th>
-                                        <th class="py-2.5 px-3 border-r border-slate-200 text-left">Bài tập</th>
-                                        <th class="py-2.5 px-3 border-r border-slate-200">Mức tạ x Sets x Reps</th>
-                                        <th class="py-2.5 px-2 w-10"></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="workout-tbody" class="divide-y divide-slate-200">
-                                    <!-- Kéo & Đẩy exercises -->
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500">
-                            * Nhấn trực tiếp vào ô <strong>Mức tạ x Sets x Reps</strong> hoặc tên bài tập để cập nhật tiến độ tạ mới.
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-3.5 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div>Hệ thống <strong>Paying.xlsm Online</strong> — Đồng bộ tự động đa thiết bị</div>
-            <div id="footer-session-info" class="font-mono text-[11px] text-slate-400">Đang khởi tạo phiên làm việc...</div>
-        </div>
-    </footer>
-
-    <!-- Firebase & Full Application Logic -->
+<!-- ... existing code ... -->
+    <!-- Firebase Realtime Database & Full Application Logic -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
-            getFirestore,
-            doc,
-            setDoc,
-            onSnapshot
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+            getDatabase,
+            ref,
+            set,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // =========================================================================
         // 1. INITIAL DEFAULT DATA (Matches User's Paying.xlsm Screenshots Exactly)
         // =========================================================================
         const DEFAULT_STATE = {
             funds: [
-                { id: 'f1', name: 'Dự phòng', balance: 0, target: '5000' },
-                { id: 'f2', name: 'Máy bay', balance: 500, target: '3000' },
-                { id: 'f3', name: 'Đầu tư', balance: -760, target: '100%F' }
+                { id: 'f1', name: 'Dự phòng', balance: 0, target: '5000', isPercentTarget: false },
+                { id: 'f2', name: 'Máy bay', balance: 500, target: '3000', isPercentTarget: false },
+                { id: 'f3', name: 'Đầu tư', balance: -760, target: '100%F', isPercentTarget: true }
             ],
             fundLogs: [
                 { id: 'fl1', text: '[09/12 20:35] Đầu tư: -60 (Stupid) - Last time forever' },
@@ -689,33 +145,33 @@
                 { id: 'll2', person: 'Nguyen Duc Nghia', amount: 35, reason: 'Chua tra xong', timestamp: '08/12 09:07', text: '[08/12 09:07] Nguyen Duc Nghia: +35 (Chua tra xong)' },
                 { id: 'll3', person: 'Dinh Manh Thuong', amount: -300, reason: '20/11', timestamp: '08/12 09:07', text: '[08/12 09:07] Dinh Manh Thuong: -300 (20/11)' },
                 { id: 'll4', person: 'Vo Van Thang', amount: -15, reason: 'Coca + Mi goi', timestamp: '04/12 15:37', text: '[04/12 15:37] Vo Van Thang: -15 (Coca + Mi goi)' },
-                { id: 'll5', person: 'Dinh Manh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', timestamp: '03/12 15:39', text: '[03/12 15:39] Dinh Manh Thuong: -300 (Tieng Nga chua tra xong)' }
+                { id: 'll5', person: 'Dinh Minh Thuong', amount: -300, reason: 'Tieng Nga chua tra xong', timestamp: '03/12 15:39', text: '[03/12 15:39] Dinh Minh Thuong: -300 (Tieng Nga chua tra xong)' }
             ],
             monthlyBudget: 2200,
             calcItems: [
-                { id: 'c1', categoryName: 'Internet', group: 'hang_thang_green', monthlyCost: 70, productName: '12THAGA70N', price: 840, months: 12, trend: '', reason: '', schedule: {} },
-                { id: 'c2', categoryName: 'Nước xả', group: 've_sinh_blue', monthlyCost: 8, productName: 'Nước Xả Vải DOWNY Với Hương Thơm: Nắng Mai 800ml', price: 96, months: 12, trend: '', reason: '', schedule: {} },
-                { id: 'c3', categoryName: 'Bột giặt', group: 've_sinh_blue', monthlyCost: 40, productName: 'Bột giặt nhiệt OMO 770g', price: 40, months: 1, trend: '', reason: '', schedule: {} },
-                { id: 'c4', categoryName: 'Dầu gội', group: 've_sinh_blue', monthlyCost: 36, productName: 'Dầu Gội PANTENE Nhật Bản Công Nghệ Pro-V Dưỡng Mềm Mượt Chai 450ML', price: 180, months: 5, trend: 'Đổi sang hàng nội địa 650ml', reason: 'Giá tính toán là 190k nhưng dùng được lâu hơn 1.5 lần, giảm tần suất mua 1.5 lần', schedule: {} },
-                { id: 'c5', categoryName: 'Sữa tắm', group: 've_sinh_blue', monthlyCost: 26, productName: 'Sữa Tắm Lifebuoy Bảo Vệ Khỏi Vi Khuẩn Gây Bệnh 1.1KG', price: 230, months: 9, trend: '', reason: '', schedule: {} },
-                { id: 'c6', categoryName: 'Kem/Bàn chải đánh răng', group: 've_sinh_blue', monthlyCost: 10, productName: 'Kem đánh răng P/S bảo vệ 123 180g + Bàn chải P/S thông thường', price: 60, months: 6, trend: '', reason: '', schedule: {} },
-                { id: 'c7', categoryName: 'Tẩy trang', group: 'hang_thang_green', monthlyCost: 43, productName: 'Tẩy trang Simple 400ml', price: 170, months: 4, trend: '', reason: '', schedule: {} },
-                { id: 'c8', categoryName: 'SRM', group: 'hang_thang_green', monthlyCost: 50, productName: 'Sữa rửa mặt Simple 150ml dịu nhẹ cho da nhạy cảm', price: 100, months: 2, trend: '', reason: '', schedule: {} },
-                { id: 'c9', categoryName: 'Dưỡng ẩm', group: 'hang_thang_green', monthlyCost: 120, productName: 'Kem Dưỡng Ẩm Neutrogena Cung Cấp Nước Cho Da Hydro Boost Water Gel 50g', price: 240, months: 2, trend: '', reason: '', schedule: {} },
-                { id: 'c10', categoryName: 'Bông tẩy trang', group: 'hang_thang_green', monthlyCost: 4, productName: 'Bông tẩy trang 222 miếng', price: 28, months: 7, trend: 'Đổi sang loại tốt hơn', reason: 'Giá có thể tăng thêm 20k, nhưng sẽ tiết kiệm NTT hiệu quả 30-40%', schedule: {} },
-                { id: 'c11', categoryName: 'Differin', group: 'hang_thang_green', monthlyCost: 30, productName: 'Kem Differin Galderma điều trị mụn trứng cá (30g)', price: 180, months: 6, trend: 'Mua trực tiếp tại Long Châu', reason: 'Cắt giảm phí ship, lấy hàng', schedule: {} },
-                { id: 'c12', categoryName: 'Trứng gà luộc', group: 'dinh_duong_blue', monthlyCost: 360, productName: '', price: null, months: null, trend: 'Phương án mua tại BHX rồi tự luộc', reason: 'Cắt giảm lên đến 100k/tháng (Tuy nhiên cần phương án bảo quản hiệu quả)', schedule: {} },
-                { id: 'c13', categoryName: 'Vé máy bay', group: 'hang_thang_green', monthlyCost: 300, productName: '', price: null, months: null, trend: '', reason: '', schedule: {} }
+                { id: 'c1', name: 'Internet', group: 'green', productName: '12THAGA70N', price: 840, months: 12, trend: '', reason: '', schedule: {} },
+                { id: 'c2', name: 'Nước xả', group: 'blue', productName: 'Nước Xả Vải DOWNY Với Hương Thơm: Nắng Mai 800ml', price: 96, months: 12, trend: '', reason: '', schedule: {} },
+                { id: 'c3', name: 'Bột giặt', group: 'blue', productName: 'Bột giặt nhiệt OMO 770g', price: 40, months: 1, trend: '', reason: '', schedule: {} },
+                { id: 'c4', name: 'Dầu gội', group: 'blue', productName: 'Dầu Gội PANTENE Nhật Bản Công Nghệ Pro-V Dưỡng Mềm Mượt Chai 450ML', price: 180, months: 5, trend: 'Đổi sang hàng nội địa 650ml', reason: 'Giá tính toán là 190k nhưng dùng được lâu hơn 1.5 lần, giảm tần suất mua 1.5 lần', schedule: {} },
+                { id: 'c5', name: 'Sữa tắm', group: 'blue', productName: 'Sữa Tắm Lifebuoy Bảo Vệ Khỏi Vi Khuẩn Gây Bệnh 1.1KG', price: 230, months: 9, trend: '', reason: '', schedule: {} },
+                { id: 'c6', name: 'Kem/Bàn chải đánh răng', group: 'blue', productName: 'Kem đánh răng P/S bảo vệ 123 180g + Bàn chải P/S thông thường', price: 60, months: 6, trend: '', reason: '', schedule: {} },
+                { id: 'c7', name: 'Tẩy trang', group: 'green', productName: 'Tẩy trang Simple 400ml', price: 170, months: 4, trend: '', reason: '', schedule: {} },
+                { id: 'c8', name: 'SRM', group: 'green', productName: 'Sữa rửa mặt Simple 150ml dịu nhẹ cho da nhạy cảm', price: 100, months: 2, trend: '', reason: '', schedule: {} },
+                { id: 'c9', name: 'Dưỡng ẩm', group: 'green', productName: 'Kem Dưỡng Ẩm Neutrogena Cung Cấp Nước Cho Da Hydro Boost Water Gel 50g', price: 240, months: 2, trend: '', reason: '', schedule: {} },
+                { id: 'c10', name: 'Bông tẩy trang', group: 'green', productName: 'Bông tẩy trang 222 miếng', price: 28, months: 7, trend: 'Đổi sang loại tốt hơn', reason: 'Giá có thể tăng thêm 20k, nhưng sẽ tiết kiệm NTT hiệu quả 30-40%', schedule: {} },
+                { id: 'c11', name: 'Differin', group: 'green', productName: 'Kem Differin Galderma điều trị mụn trứng cá (30g)', price: 180, months: 6, trend: 'Mua trực tiếp tại Long Châu', reason: 'Cắt giảm phí ship, lấy hàng', schedule: {} },
+                { id: 'c12', name: 'Trứng gà luộc', group: 'blue', productName: '', price: 360, months: 1, manualMonthly: 360, trend: 'Phương án mua tại BHX rồi tự luộc', reason: 'Cắt giảm lên đến 100k/tháng (Tuy nhiên cần phương án bảo quản hiệu quả)', schedule: {} },
+                { id: 'c13', name: 'Vé máy bay', group: 'green', productName: '', price: 300, months: 1, manualMonthly: 300, trend: '', reason: '', schedule: {} }
             ],
             runningMilestones: [
-                { id: 'rm1', laps: '10V', dates: [''] },
-                { id: 'rm2', laps: '12V', dates: ['3.12.26'] },
-                { id: 'rm3', laps: '13V', dates: [''] },
-                { id: 'rm4', laps: '14V', dates: [''] },
-                { id: 'rm5', laps: '15V', dates: [''] },
-                { id: 'rm6', laps: '16V', dates: [''] },
-                { id: 'rm7', laps: '18V', dates: [''] },
-                { id: 'rm8', laps: '20V', dates: ['', '', '', '', ''] }
+                { id: 'm10', laps: '10V', dates: ['', '', '', ''] },
+                { id: 'm12', laps: '12V', dates: ['3.12.26'] },
+                { id: 'm13', laps: '13V', dates: [''] },
+                { id: 'm14', laps: '14V', dates: [''] },
+                { id: 'm15', laps: '15V', dates: [''] },
+                { id: 'm16', laps: '16V', dates: [''] },
+                { id: 'm18', laps: '18V', dates: [''] },
+                { id: 'm20', laps: '20V', dates: ['', '', '', '', '', ''] }
             ],
             workouts: [
                 { id: 'w1', group: 'Kéo', name: 'Chins up', spec: 'BWx5x11' },
@@ -741,127 +197,164 @@
             { laps: '8', time: "11'20'", tier: 'orange' }
         ];
 
-        // Global State
+        const LOCAL_STORAGE_KEY = 'paying_xlsm_online_state_v1';
+        const FB_CONFIG_STORAGE_KEY = 'paying_xlsm_firebase_rtdb_config_v1';
+        const ACTOR_NAME_STORAGE_KEY = 'paying_xlsm_actor_name_v1';
+
         let appState = structuredClone(DEFAULT_STATE);
-        let db = null;
-        let currentUser = null;
-        let sharedDocRef = null;
+        let rtdbInstance = null;
+        let rtdbStateRef = null;
+        let unsubscribeRtdb = null;
+        let activeFirebaseApp = null;
+        let isApplyingRemoteState = false;
         let fundLogDark = true;
         let loanLogDark = true;
 
-        // Pending modal states
-        let pendingFundTx = null; // { fundId, direction: 'in' | 'out', amount }
+        let pendingFundTx = null;
         let loanFlowState = { type: 'VAY', step: 1, person: '', amount: 0 };
 
         // =========================================================================
-        // 2. HELPERS (Formatting, Toast, Confirmation, Date)
+        // 2. HELPERS (Formatting, Toast, Confirmation, Date, Local Storage)
         // =========================================================================
+        function formatNum(val) {
+            const n = Number(val);
+            if (isNaN(n)) return '0';
+            if (Number.isInteger(n)) return n.toLocaleString('en-US');
+            return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/"/g, '&quot;');
         }
 
-        function formatNum(n) {
-            const num = Number(n);
-            if (isNaN(num)) return '0';
-            return Number.isInteger(num) ? num.toLocaleString('en-US') : num.toFixed(2);
-        }
-
-        // Exact VBA timestamp format: [dd/mm HH:mm]
         function getVbaTimestamp() {
-            const now = new Date();
-            const dd = String(now.getDate()).padStart(2, '0');
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const hh = String(now.getHours()).padStart(2, '0');
-            const nn = String(now.getMinutes()).padStart(2, '0');
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const nn = String(d.getMinutes()).padStart(2, '0');
             return `${dd}/${mm} ${hh}:${nn}`;
         }
 
         function getTodayShortDate() {
-            const now = new Date();
-            return `${now.getDate()}.${now.getMonth() + 1}.${String(now.getFullYear()).slice(-2)}`;
+            const d = new Date();
+            const day = d.getDate();
+            const month = d.getMonth() + 1;
+            const yr = String(d.getFullYear()).slice(-2);
+            return `${day}.${month}.${yr}`;
         }
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
-            const styles = {
-                success: 'bg-slate-900 text-white border-emerald-400',
-                error: 'bg-rose-600 text-white border-rose-900',
-                info: 'bg-amber-400 text-slate-950 border-slate-900'
-            };
-            const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                error: 'fa-triangle-exclamation text-white',
-                info: 'fa-bolt text-slate-900'
-            };
-            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-semibold transition-all duration-300 ${styles[type] || styles.success}`;
-            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHtml(msg)}</span>`;
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(msg)}</span>`;
             container.appendChild(el);
             setTimeout(() => {
-                el.classList.add('opacity-0', 'translate-y-2');
+                el.style.opacity = '0';
                 setTimeout(() => el.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         function askConfirm(title, message) {
             return new Promise((resolve) => {
-                const modal = document.getElementById('confirm-dialog');
-                document.getElementById('confirm-dialog-title').textContent = title;
-                document.getElementById('confirm-dialog-msg').textContent = message;
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
 
                 const cleanup = (result) => {
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
-                    document.getElementById('confirm-dialog-ok').onclick = null;
-                    document.getElementById('confirm-dialog-cancel').onclick = null;
                     resolve(result);
                 };
 
-                document.getElementById('confirm-dialog-ok').onclick = () => cleanup(true);
-                document.getElementById('confirm-dialog-cancel').onclick = () => cleanup(false);
-            });
-        }
+    <!-- Supabase Realtime & Full Application Logic -->
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-        // Persist entire state to Firestore so all clients stay 100% synced
-        async function saveStateToFirebase() {
-            if (!sharedDocRef || !currentUser) return;
+        // =========================================================================
+        // 1. INITIAL DEFAULT DATA (Matches User's Paying.xlsm Screenshots Exactly)
+        // =========================================================================
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: 'https://kbeiuajxhjbqclfunxbp.supabase.co',
+            key: 'sb_publishable_oqlfTpS5uaS6SJ13ay0baw_4Nz00-r2',
+            roomId: 'paying-nhom-chung'
+        };
+
+        const DEFAULT_STATE = {
+            funds: [
+// ... existing code ... -->
+        const LOCAL_STORAGE_KEY = 'paying_xlsm_online_state_v1';
+        const SB_CONFIG_STORAGE_KEY = 'paying_xlsm_supabase_config_v1';
+        const ACTOR_NAME_STORAGE_KEY = 'paying_xlsm_actor_name_v1';
+
+        let appState = structuredClone(DEFAULT_STATE);
+        let supabaseClient = null;
+        let supabaseChannel = null;
+        let activeRoomId = DEFAULT_SUPABASE_CONFIG.roomId;
+        let isApplyingRemoteState = false;
+        let fundLogDark = true;
+        let loanLogDark = true;
+
+        let pendingFundTx = null;
+        let loanFlowState = { type: 'VAY', step: 1, person: '', amount: 0 };
+// ... existing code ... -->
+        async function persistState() {
+            saveLocalState();
+            if (!supabaseClient || isApplyingRemoteState) return;
             try {
-                await setDoc(sharedDocRef, {
+                const actor = (document.getElementById('actor-name-input')?.value || '').trim() || 'Ẩn danh';
+                const payload = {
                     ...appState,
                     updatedAt: Date.now(),
-                    updatedBy: currentUser.uid
-                });
+                    updatedBy: actor
+                };
+                const { error } = await supabaseClient
+                    .from('paying_rooms')
+                    .upsert(
+                        {
+                            room_id: activeRoomId,
+                            state: payload,
+                            updated_at: new Date().toISOString()
+                        },
+                        { onConflict: 'room_id' }
+                    );
+                if (error) throw error;
             } catch (err) {
-                console.error('Firebase sync error:', err);
-                showToast('Lỗi đồng bộ đám mây: ' + err.message, 'error');
+                console.error('Supabase sync error:', err);
+                showToast('Lỗi ghi dữ liệu lên Supabase: ' + (err.message || err), 'error');
             }
         }
 
         // =========================================================================
         // 3. TAB NAVIGATION LOGIC
         // =========================================================================
-        const tabButtons = document.querySelectorAll('.sheet-tab-btn');
+        const tabButtons = document.querySelectorAll('.excel-tab-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
 
         tabButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                const targetTab = btn.dataset.tab;
+                const target = btn.getAttribute('data-tab');
                 tabButtons.forEach(b => {
-                    b.classList.remove('active', 'border-amber-400', 'bg-slate-100', 'text-slate-900', 'font-bold');
-                    b.classList.add('border-transparent', 'text-slate-300', 'font-semibold');
+                    b.classList.remove('active-tab', 'bg-white', 'text-emerald-700', 'shadow-xs');
+                    b.classList.add('text-slate-300', 'hover:bg-slate-700');
                 });
-                btn.classList.add('active', 'border-amber-400', 'bg-slate-100', 'text-slate-900', 'font-bold');
-                btn.classList.remove('border-transparent', 'text-slate-300', 'font-semibold');
+                btn.classList.add('active-tab', 'bg-white', 'text-emerald-700', 'shadow-xs');
+                btn.classList.remove('text-slate-300', 'hover:bg-slate-700');
 
-                tabPanels.forEach(panel => {
-                    panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
+                tabPanels.forEach(p => {
+                    if (p.id === `tab-${target}`) {
+                        p.classList.remove('hidden');
+                    } else {
+                        p.classList.add('hidden');
+                    }
                 });
             });
         });
@@ -870,197 +363,173 @@
         // 4. TAB 1 RENDERING & VBA LOGIC ("THỐNG KÊ")
         // =========================================================================
         function renderTabThongKe() {
-            // 4.1 Render Funds Table (A1:E4)
-            const fundsTbody = document.getElementById('funds-tbody');
-            fundsTbody.innerHTML = appState.funds.map(f => {
-                const numericTarget = parseFloat(f.target);
-                const isNumericTarget = !isNaN(numericTarget) && numericTarget > 0 && !String(f.target).includes('%');
-                const pct = isNumericTarget ? Math.max(0, Math.min(100, Math.round((Number(f.balance) / numericTarget) * 100))) : null;
+            const tbody = document.getElementById('funds-table-body');
+            tbody.innerHTML = '';
 
+            let totalFunds = 0;
+            appState.funds.forEach(fund => {
+                const bal = Number(fund.balance) || 0;
+                totalFunds += bal;
+                const balColor = bal < 0 ? 'text-rose-700' : bal > 0 ? 'text-slate-950' : 'text-slate-700';
+
+                let targetBadge = `<span class="font-bold text-slate-900">${escapeHtml(fund.target || '—')}</span>`;
+                if (!fund.isPercentTarget && !isNaN(parseFloat(fund.target)) && parseFloat(fund.target) > 0) {
+                    const tNum = parseFloat(fund.target);
+                    const pct = Math.max(0, Math.min(100, Math.round((bal / tNum) * 100)));
+                    targetBadge = `
+                        <div class="flex flex-col items-center">
+                            <span class="font-bold text-slate-900 leading-tight">${formatNum(tNum)}</span>
+                            <div class="w-14 h-1.5 bg-amber-500/40 rounded-full overflow-hidden mt-1" title="Đạt ${pct}% mục tiêu">
+                                <div class="h-full bg-emerald-700" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-yellow-200/80 transition group';
+                tr.innerHTML = `
+                    <td class="px-3 py-2.5 border border-amber-500/40 font-bold text-slate-900 text-left">
+                        <div class="flex items-center justify-between gap-1">
+                            <span>${escapeHtml(fund.name)}</span>
+                            <div class="opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
+                                <button onclick="window.openEditFundModal('${fund.id}')" class="text-slate-600 hover:text-slate-950 p-1" title="Sửa mục"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                <button onclick="window.deleteFundItem('${fund.id}')" class="text-rose-600 hover:text-rose-800 p-1" title="Xóa mục"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-2 py-2.5 border border-amber-500/40 text-center font-extrabold ${balColor}">
+                        ${formatNum(bal)}
+                    </td>
+                    <td class="px-2 py-2 border border-amber-500/40 bg-yellow-200/60">
+                        <div class="flex items-center gap-1 justify-center">
+                            <input type="number" step="any" min="0" id="in-input-${fund.id}" placeholder="+Số"
+                                class="w-16 sm:w-20 px-1.5 py-1 text-center text-xs font-bold bg-white/90 border border-emerald-400 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                                onkeydown="if(event.key==='Enter'){window.triggerFundChange('${fund.id}','in');}">
+                            <button onclick="window.triggerFundChange('${fund.id}','in')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs" title="Xác nhận Gửi thêm">+</button>
+                        </div>
+                    </td>
+                    <td class="px-2 py-2 border border-amber-500/40 bg-yellow-200/60">
+                        <div class="flex items-center gap-1 justify-center">
+                            <input type="number" step="any" min="0" id="out-input-${fund.id}" placeholder="-Số"
+                                class="w-16 sm:w-20 px-1.5 py-1 text-center text-xs font-bold bg-white/90 border border-rose-400 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none"
+                                onkeydown="if(event.key==='Enter'){window.triggerFundChange('${fund.id}','out');}">
+                            <button onclick="window.triggerFundChange('${fund.id}','out')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-2xs" title="Xác nhận Lấy đi">-</button>
+                        </div>
+                    </td>
+                    <td class="px-2 py-2.5 border border-amber-500/40 text-center">
+                        ${targetBadge}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('total-funds-display').textContent = `${formatNum(totalFunds)}k`;
+
+            // Render Fund Logs (Cell A6)
+            const fundLogBox = document.getElementById('fund-history-box');
+            if (!appState.fundLogs || appState.fundLogs.length === 0) {
+                fundLogBox.innerHTML = `<div class="opacity-60 italic">Chưa có lịch sử giao dịch quỹ. Nhập số vào cột "Gửi thêm" hoặc "Lấy đi" để ghi nhận.</div>`;
+            } else {
+                fundLogBox.innerHTML = appState.fundLogs.map(item => `
+                    <div class="group flex items-start justify-between gap-2 py-0.5 hover:bg-white/10 rounded px-1">
+                        <span class="break-words">${escapeHtml(item.text)}</span>
+                        <button onclick="window.deleteFundLog('${item.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-[11px] shrink-0 px-1" title="Xóa dòng lịch sử">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Render Loan Logs (Cell G5) & Person Summary Filter
+            const filterSelect = document.getElementById('loan-person-filter');
+            const currentFilter = filterSelect.value || 'ALL';
+            const personTotals = {};
+            let grandLoanTotal = 0;
+
+            (appState.loanLogs || []).forEach(entry => {
+                const amt = Number(entry.amount) || 0;
+                grandLoanTotal += amt;
+                const pName = (entry.person || 'Khác').trim();
+                personTotals[pName] = (personTotals[pName] || 0) + amt;
+            });
+
+            const uniquePeople = Object.keys(personTotals).sort();
+            filterSelect.innerHTML = `<option value="ALL">Tất cả mọi người (${uniquePeople.length})</option>` +
+                uniquePeople.map(p => {
+                    const net = personTotals[p];
+                    const sign = net > 0 ? '+' : '';
+                    return `<option value="${escapeHtml(p)}" ${currentFilter === p ? 'selected' : ''}>${escapeHtml(p)} (${sign}${formatNum(net)}k)</option>`;
+                }).join('');
+
+            const pillsContainer = document.getElementById('loan-person-summary-pills');
+            pillsContainer.innerHTML = uniquePeople.map(p => {
+                const net = personTotals[p];
+                const isPos = net >= 0;
+                const activeClass = currentFilter === p ? 'ring-2 ring-slate-900' : '';
                 return `
-                    <tr class="hover:bg-amber-50/40 transition">
-                        <td class="py-2.5 px-3 bg-amber-300/70 font-bold text-slate-900 border-r border-amber-200">
-                            <div>${escapeHtml(f.name)}</div>
-                            ${isNumericTarget ? `
-                                <div class="w-full bg-amber-200/80 h-1.5 rounded-full mt-1.5 overflow-hidden" title="Tiến độ mục tiêu: ${pct}%">
-                                    <div class="bg-emerald-600 h-1.5 rounded-full" style="width: ${pct}%"></div>
-                                </div>
-                            ` : ''}
-                        </td>
-                        <td class="py-2.5 px-3 text-right font-mono-log font-extrabold text-base border-r border-slate-200 ${Number(f.balance) < 0 ? 'text-rose-600' : 'text-slate-900'}">
-                            ${formatNum(f.balance)}
-                        </td>
-                        <td class="py-2 px-2 border-r border-slate-200">
-                            <div class="flex items-center justify-center gap-1">
-                                <input type="number" step="any" min="0" id="in-amt-${f.id}" placeholder="+k" class="w-16 sm:w-20 px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/40 text-xs font-bold text-emerald-900 text-right focus:ring-2 focus:ring-emerald-500 outline-none">
-                                <button onclick="triggerFundAdjust('${f.id}', 'in')" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition" title="Gửi thêm vào ${escapeHtml(f.name)}">
-                                    +
-                                </button>
-                            </div>
-                        </td>
-                        <td class="py-2 px-2 border-r border-slate-200">
-                            <div class="flex items-center justify-center gap-1">
-                                <input type="number" step="any" min="0" id="out-amt-${f.id}" placeholder="-k" class="w-16 sm:w-20 px-2 py-1.5 rounded-lg border border-rose-300 bg-rose-50/40 text-xs font-bold text-rose-900 text-right focus:ring-2 focus:ring-rose-500 outline-none">
-                                <button onclick="triggerFundAdjust('${f.id}', 'out')" class="px-2 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition" title="Lấy đi từ ${escapeHtml(f.name)}">
-                                    -
-                                </button>
-                            </div>
-                        </td>
-                        <td class="py-2.5 px-3 text-right font-extrabold text-slate-900 bg-amber-300/70 border-r border-amber-200">
-                            <div>${escapeHtml(f.target)}</div>
-                            ${isNumericTarget ? `<div class="text-[10px] font-semibold text-slate-700">${pct}%</div>` : ''}
-                        </td>
-                        <td class="py-2 px-1.5 text-center">
-                            <div class="flex items-center justify-center gap-1">
-                                <button onclick="openEditFundModal('${f.id}')" class="p-1 text-slate-400 hover:text-amber-600" title="Sửa mục quỹ">
-                                    <i class="fa-solid fa-pen text-xs"></i>
-                                </button>
-                                <button onclick="deleteFundItem('${f.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Xóa mục quỹ">
-                                    <i class="fa-solid fa-trash text-xs"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
+                    <button onclick="window.setLoanFilter('${escapeHtml(p).replace(/'/g, "\\'")}')"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeClass} ${isPos ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'}">
+                        ${escapeHtml(p)}: <span>${net > 0 ? '+' : ''}${formatNum(net)}</span>
+                    </button>
                 `;
             }).join('');
 
-            // 4.2 Render Fund Logs (Cell A6)
-            const fundHistoryBox = document.getElementById('fund-history-box');
-            if (appState.fundLogs.length === 0) {
-                fundHistoryBox.innerHTML = `<div class="text-slate-500 italic">Chưa có lịch sử giao dịch quỹ...</div>`;
+            const filteredLoans = currentFilter === 'ALL'
+                ? (appState.loanLogs || [])
+                : (appState.loanLogs || []).filter(l => (l.person || '').trim() === currentFilter);
+
+            const loanLogBox = document.getElementById('loan-history-box');
+            if (filteredLoans.length === 0) {
+                loanLogBox.innerHTML = `<div class="opacity-60 italic">Không có dữ liệu VAY / CHO VAY phù hợp.</div>`;
             } else {
-                fundHistoryBox.innerHTML = appState.fundLogs.map(log => `
-                    <div class="group flex items-start justify-between gap-2 py-1 px-2 rounded-lg hover:bg-white/5 transition">
-                        <span class="break-words">${escapeHtml(log.text)}</span>
-                        <button onclick="deleteFundLog('${log.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-xs px-1.5 py-0.5 shrink-0 transition" title="Xóa dòng lịch sử này">
-                            <i class="fa-solid fa-xmark"></i>
+                loanLogBox.innerHTML = filteredLoans.map(entry => `
+                    <div class="group flex items-start justify-between gap-2 py-0.5 hover:bg-white/10 rounded px-1">
+                        <span class="break-words">${escapeHtml(entry.text)}</span>
+                        <button onclick="window.deleteLoanLog('${entry.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-[11px] shrink-0 px-1" title="Xóa & hoàn tác khỏi TỔNG">
+                            <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
                 `).join('');
             }
 
-            // 4.3 Render Loan Logs (Cell G5) + Total (H16) + Debt Summary per Person
-            const filterPerson = document.getElementById('loan-person-filter').value;
-            const loanHistoryBox = document.getElementById('loan-history-box');
-
-            // Calculate total across all loan logs (matches cell H16)
-            const totalLoan = appState.loanLogs.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
-            const totalEl = document.getElementById('loan-total-display');
-            totalEl.textContent = formatNum(totalLoan);
-            totalEl.className = `text-xl sm:text-2xl font-black font-mono-log ${totalLoan < 0 ? 'text-rose-900' : 'text-slate-950'}`;
-
-            // Group debt by person
-            const personMap = {};
-            appState.loanLogs.forEach(item => {
-                const p = (item.person || '').trim();
-                if (!p) return;
-                personMap[p] = (personMap[p] || 0) + (Number(item.amount) || 0);
-            });
-
-            // Update filter dropdown & datalist
-            const peopleNames = Object.keys(personMap);
-            const filterSelect = document.getElementById('loan-person-filter');
-            filterSelect.innerHTML = '<option value="all">Tất cả mọi người</option>' +
-                peopleNames.map(p => `<option value="${escapeHtml(p)}" ${filterPerson === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
-
-            const datalist = document.getElementById('known-people-list');
-            datalist.innerHTML = peopleNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
-
-            // Render person debt summary pills
-            const debtSummaryEl = document.getElementById('person-debt-summary');
-            if (peopleNames.length === 0) {
-                debtSummaryEl.innerHTML = '<span class="text-xs text-slate-400">Chưa có dữ liệu công nợ.</span>';
-            } else {
-                debtSummaryEl.innerHTML = peopleNames.map(p => {
-                    const net = personMap[p];
-                    const isSelected = filterSelect.value === p;
-                    const colorClass = net > 0
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : (net < 0 ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-slate-100 text-slate-700 border-slate-200');
-                    const sign = net > 0 ? '+' : '';
-                    return `
-                        <button onclick="togglePersonFilter('${escapeHtml(p)}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${colorClass} ${isSelected ? 'ring-2 ring-amber-500' : 'hover:opacity-80'}">
-                            <span>${escapeHtml(p)}:</span>
-                            <span class="font-mono-log">${sign}${formatNum(net)}k</span>
-                        </button>
-                    `;
-                }).join('');
-            }
-
-            // Render filtered loan log lines
-            const visibleLoans = filterSelect.value === 'all'
-                ? appState.loanLogs
-                : appState.loanLogs.filter(l => l.person === filterSelect.value);
-
-            if (visibleLoans.length === 0) {
-                loanHistoryBox.innerHTML = `<div class="text-slate-500 italic">Không có giao dịch Vay / Cho vay nào...</div>`;
-            } else {
-                loanHistoryBox.innerHTML = visibleLoans.map(log => `
-                    <div class="group flex items-start justify-between gap-2 py-1 px-2 rounded-lg hover:bg-white/5 transition">
-                        <span class="break-words">${escapeHtml(log.text)}</span>
-                        <button onclick="deleteLoanLog('${log.id}')" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 text-xs px-1.5 py-0.5 shrink-0 transition" title="Xóa & hoàn tác số tiền khỏi TỔNG">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
+            const totalCell = document.getElementById('loan-grand-total');
+            totalCell.textContent = formatNum(grandLoanTotal);
+            totalCell.className = `px-4 py-2.5 text-center font-extrabold text-base sm:text-lg ${grandLoanTotal < 0 ? 'text-rose-700' : grandLoanTotal > 0 ? 'text-emerald-800' : 'text-slate-900'}`;
         }
 
-        // Toggle dark/light theme on terminal log boxes
-        document.getElementById('toggle-fund-log-theme').addEventListener('click', () => {
-            fundLogDark = !fundLogDark;
-            const box = document.getElementById('fund-history-box');
-            box.className = fundLogDark
-                ? 'bg-slate-950 text-cyan-400 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[380px] overflow-y-auto space-y-2 leading-relaxed'
-                : 'bg-white text-slate-900 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[380px] overflow-y-auto space-y-2 leading-relaxed';
-        });
-
-        document.getElementById('toggle-loan-log-theme').addEventListener('click', () => {
-            loanLogDark = !loanLogDark;
-            const box = document.getElementById('loan-history-box');
-            box.className = loanLogDark
-                ? 'bg-slate-950 text-cyan-400 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[360px] overflow-y-auto space-y-2 leading-relaxed'
-                : 'bg-white text-slate-900 font-mono-log text-xs sm:text-[13px] p-4 min-h-[260px] max-h-[360px] overflow-y-auto space-y-2 leading-relaxed';
-        });
-
-        document.getElementById('loan-person-filter').addEventListener('change', renderTabThongKe);
-
-        window.togglePersonFilter = function(personName) {
+        window.setLoanFilter = function(personName) {
             const sel = document.getElementById('loan-person-filter');
-            sel.value = (sel.value === personName) ? 'all' : personName;
+            sel.value = (sel.value === personName) ? 'ALL' : personName;
             renderTabThongKe();
         };
 
-        // VBA Logic 2: Worksheet_Change(C2:D4) -> Gửi thêm (+) / Lấy đi (-)
-        window.triggerFundAdjust = function(fundId, direction) {
-            const inputEl = document.getElementById(`${direction}-amt-${fundId}`);
+        document.getElementById('loan-person-filter').addEventListener('change', renderTabThongKe);
+
+        window.triggerFundChange = function(fundId, direction) {
+            const inputId = direction === 'in' ? `in-input-${fundId}` : `out-input-${fundId}`;
+            const inputEl = document.getElementById(inputId);
             const rawVal = parseFloat(inputEl.value);
-            if (isNaN(rawVal) || rawVal <= 0) {
-                showToast('Vui lòng nhập số tiền lớn hơn 0 vào ô trước khi bấm!', 'error');
+
+            if (isNaN(rawVal) || rawVal === 0) {
+                showToast('Vui lòng nhập số tiền khác 0 trước khi xác nhận!', 'error');
                 inputEl.focus();
                 return;
             }
+
+            const amount = Math.abs(rawVal);
             const fund = appState.funds.find(f => f.id === fundId);
             if (!fund) return;
 
-            pendingFundTx = { fundId, direction, amount: rawVal, inputEl };
+            pendingFundTx = { fundId, direction, amount, inputEl };
             const sign = direction === 'in' ? '+' : '-';
-            const actionLabel = direction === 'in' ? 'Gửi thêm vào' : 'Lấy đi từ';
+            const actionText = direction === 'in' ? 'Gửi thêm vào' : 'Lấy đi từ';
 
-            document.getElementById('fund-modal-title').textContent = 'Ghi chú giao dịch';
-            document.getElementById('fund-modal-subtitle').textContent = `${actionLabel} ${fund.name} (${sign}${formatNum(rawVal)})`;
-            const iconBox = document.getElementById('fund-modal-icon');
-            const submitBtn = document.getElementById('fund-reason-submit');
-            if (direction === 'in') {
-                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
-                submitBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition';
-            } else {
-                iconBox.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
-                submitBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition';
-            }
-
+            document.getElementById('fund-reason-subtitle').innerHTML =
+                `Giao dịch: <strong>${actionText} ${escapeHtml(fund.name)} (${sign}${formatNum(amount)}k)</strong>`;
             const reasonInput = document.getElementById('fund-reason-input');
             reasonInput.value = '';
+
             const modal = document.getElementById('fund-reason-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1068,6 +537,7 @@
         };
 
         document.getElementById('fund-reason-cancel').addEventListener('click', () => {
+            if (pendingFundTx && pendingFundTx.inputEl) pendingFundTx.inputEl.value = '';
             pendingFundTx = null;
             document.getElementById('fund-reason-modal').classList.add('hidden');
             document.getElementById('fund-reason-modal').classList.remove('flex');
@@ -1076,19 +546,16 @@
         document.getElementById('fund-reason-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!pendingFundTx) return;
-
             const { fundId, direction, amount, inputEl } = pendingFundTx;
             const fund = appState.funds.find(f => f.id === fundId);
             if (!fund) return;
 
-            let reason = document.getElementById('fund-reason-input').value.trim();
-            if (!reason) reason = 'Không có lý do';
-
+            const reasonRaw = document.getElementById('fund-reason-input').value.trim();
+            const reason = reasonRaw === '' ? 'Khong co ly do' : reasonRaw;
             const sign = direction === 'in' ? '+' : '-';
             fund.balance = Number(fund.balance) + (direction === 'in' ? amount : -amount);
 
-            // Format: [dd/mm HH:mm] Tên mục: +Số tiền (Lý do)
-            const logLine = `[${getVbaTimestamp()}] ${fund.name}: ${sign}${formatNum(amount)} (${reason})`;
+            const logLine = `[${getVbaTimestamp()}] ${getActorPrefix()}${fund.name}: ${sign}${formatNum(amount)} (${reason})`;
             appState.fundLogs.unshift({
                 id: 'fl_' + Date.now(),
                 text: logLine
@@ -1100,7 +567,7 @@
             document.getElementById('fund-reason-modal').classList.remove('flex');
 
             renderTabThongKe();
-            await saveStateToFirebase();
+            await persistState();
             showToast(`Đã cập nhật ${fund.name}: ${sign}${formatNum(amount)}k`);
         });
 
@@ -1109,31 +576,49 @@
             if (!ok) return;
             appState.fundLogs = appState.fundLogs.filter(l => l.id !== logId);
             renderTabThongKe();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã xóa dòng lịch sử quỹ.');
         };
 
-        // Add / Edit / Delete Fund Item
+        document.getElementById('btn-toggle-fund-theme').addEventListener('click', () => {
+            fundLogDark = !fundLogDark;
+            const box = document.getElementById('fund-history-box');
+            box.className = fundLogDark
+                ? 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-black text-sky-400 space-y-1.5 transition-colors'
+                : 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-slate-50 text-sky-800 space-y-1.5 transition-colors';
+        });
+
+        document.getElementById('btn-toggle-loan-theme').addEventListener('click', () => {
+            loanLogDark = !loanLogDark;
+            const box = document.getElementById('loan-history-box');
+            box.className = loanLogDark
+                ? 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-black text-sky-400 space-y-1.5 transition-colors'
+                : 'p-3.5 min-h-[260px] max-h-[340px] overflow-y-auto font-mono-log text-xs sm:text-[13px] leading-relaxed bg-slate-50 text-sky-800 space-y-1.5 transition-colors';
+        });
+
+        // Add / Edit Fund Item Modal
         document.getElementById('btn-add-fund-item').addEventListener('click', () => {
-            document.getElementById('fund-item-modal-title').textContent = 'Thêm mục Quỹ mới';
-            document.getElementById('fund-item-edit-id').value = '';
+            document.getElementById('fund-item-modal-title').textContent = 'Thêm mục quỹ mới';
+            document.getElementById('fund-item-id').value = '';
             document.getElementById('fund-item-name').value = '';
             document.getElementById('fund-item-balance').value = '0';
             document.getElementById('fund-item-target').value = '';
-            document.getElementById('fund-item-modal').classList.remove('hidden');
-            document.getElementById('fund-item-modal').classList.add('flex');
+            const modal = document.getElementById('fund-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         });
 
         window.openEditFundModal = function(id) {
-            const f = appState.funds.find(item => item.id === id);
-            if (!f) return;
-            document.getElementById('fund-item-modal-title').textContent = 'Sửa mục Quỹ';
-            document.getElementById('fund-item-edit-id').value = f.id;
-            document.getElementById('fund-item-name').value = f.name;
-            document.getElementById('fund-item-balance').value = f.balance;
-            document.getElementById('fund-item-target').value = f.target;
-            document.getElementById('fund-item-modal').classList.remove('hidden');
-            document.getElementById('fund-item-modal').classList.add('flex');
+            const fund = appState.funds.find(f => f.id === id);
+            if (!fund) return;
+            document.getElementById('fund-item-modal-title').textContent = 'Chỉnh sửa mục quỹ';
+            document.getElementById('fund-item-id').value = fund.id;
+            document.getElementById('fund-item-name').value = fund.name;
+            document.getElementById('fund-item-balance').value = fund.balance;
+            document.getElementById('fund-item-target').value = fund.target || '';
+            const modal = document.getElementById('fund-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         };
 
         document.getElementById('fund-item-cancel').addEventListener('click', () => {
@@ -1143,22 +628,34 @@
 
         document.getElementById('fund-item-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const editId = document.getElementById('fund-item-edit-id').value;
+            const id = document.getElementById('fund-item-id').value;
             const name = document.getElementById('fund-item-name').value.trim();
             const balance = parseFloat(document.getElementById('fund-item-balance').value) || 0;
             const target = document.getElementById('fund-item-target').value.trim();
-            if (!name || !target) return;
+            if (!name) return;
 
-            if (editId) {
-                const idx = appState.funds.findIndex(f => f.id === editId);
-                if (idx !== -1) appState.funds[idx] = { ...appState.funds[idx], name, balance, target };
+            if (id) {
+                const f = appState.funds.find(item => item.id === id);
+                if (f) {
+                    f.name = name;
+                    f.balance = balance;
+                    f.target = target;
+                    f.isPercentTarget = target.includes('%');
+                }
             } else {
-                appState.funds.push({ id: 'f_' + Date.now(), name, balance, target });
+                appState.funds.push({
+                    id: 'f_' + Date.now(),
+                    name,
+                    balance,
+                    target,
+                    isPercentTarget: target.includes('%')
+                });
             }
+
             document.getElementById('fund-item-modal').classList.add('hidden');
             document.getElementById('fund-item-modal').classList.remove('flex');
             renderTabThongKe();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã lưu thông tin mục quỹ.');
         });
 
@@ -1167,103 +664,119 @@
             if (!ok) return;
             appState.funds = appState.funds.filter(f => f.id !== id);
             renderTabThongKe();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã xóa mục quỹ.');
         };
 
-        // VBA Logic 1: Worksheet_SelectionChange(G1:J3) -> 3-step VAY / CHO VAY flow
+        // VAY / CHO VAY 3-Step Flow (Replicates Worksheet_SelectionChange on G1:J3)
         function openLoanFlow(type) {
             loanFlowState = { type, step: 1, person: '', amount: 0 };
-            updateLoanModalStepUI();
-            const modal = document.getElementById('loan-modal');
+            updateLoanModalUI();
+            const modal = document.getElementById('loan-flow-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('loan-person-input').focus(), 50);
+            setTimeout(() => document.getElementById('loan-step-input').focus(), 50);
         }
 
-        function updateLoanModalStepUI() {
+        function updateLoanModalUI() {
             const { type, step, person, amount } = loanFlowState;
             const isVay = type === 'VAY';
             const sign = isVay ? '-' : '+';
 
-            document.getElementById('loan-step-badge').textContent = `Bước ${step}/3`;
-            document.getElementById('loan-modal-title').textContent = isVay ? 'VAY (- Tiền)' : 'CHO VAY (+ Tiền)';
+            document.getElementById('loan-modal-badge').textContent = `${type} - Bước ${step}/3`;
+            document.getElementById('loan-modal-badge').className = `px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${isVay ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`;
 
-            document.getElementById('loan-step-1').classList.toggle('hidden', step !== 1);
-            document.getElementById('loan-step-2').classList.toggle('hidden', step !== 2);
-            document.getElementById('loan-step-3').classList.toggle('hidden', step !== 3);
-            document.getElementById('loan-back-btn').classList.toggle('hidden', step === 1);
+            const stepTitle = document.getElementById('loan-modal-title');
+            const labelEl = document.getElementById('loan-step-label');
+            const inputEl = document.getElementById('loan-step-input');
+            const nextBtn = document.getElementById('loan-flow-next');
+            const suggestionsEl = document.getElementById('loan-person-suggestions');
+
+            inputEl.value = '';
+            suggestionsEl.innerHTML = '';
 
             if (step === 1) {
-                document.getElementById('loan-person-input').value = person;
-                document.getElementById('loan-next-btn').innerHTML = 'Tiếp tục <i class="fa-solid fa-arrow-right ml-1"></i>';
+                stepTitle.textContent = `Nhập tên người (${type})`;
+                labelEl.textContent = `Nhap ten nguoi (${type}):`;
+                inputEl.type = 'text';
+                inputEl.placeholder = 'Ví dụ: Vo Van Thang, Dinh Manh Thuong...';
+                nextBtn.textContent = 'Tiếp tục (2/3)';
+
+                const names = [...new Set((appState.loanLogs || []).map(l => l.person).filter(Boolean))];
+                names.forEach(n => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-200 text-slate-700 text-[11px] font-semibold transition';
+                    chip.textContent = n;
+                    chip.onclick = () => {
+                        inputEl.value = n;
+                        inputEl.focus();
+                    };
+                    suggestionsEl.appendChild(chip);
+                });
             } else if (step === 2) {
-                document.getElementById('loan-preview-person').textContent = `${type} — ${person}`;
-                document.getElementById('loan-amount-input').value = amount || '';
-                document.getElementById('loan-next-btn').innerHTML = 'Tiếp tục <i class="fa-solid fa-arrow-right ml-1"></i>';
+                stepTitle.textContent = `Nhập số tiền (${type} - ${person})`;
+                labelEl.textContent = `Nhap so tien (${type} - ${person}) [đơn vị: nghìn đồng]:`;
+                inputEl.type = 'number';
+                inputEl.step = 'any';
+                inputEl.min = '0.01';
+                inputEl.placeholder = 'Ví dụ: 50, 300...';
+                nextBtn.textContent = 'Tiếp tục (3/3)';
             } else if (step === 3) {
-                document.getElementById('loan-preview-summary').textContent = `${type} — ${person} — ${sign}${formatNum(amount)}k`;
-                document.getElementById('loan-reason-input').value = '';
-                document.getElementById('loan-next-btn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Hoàn tất & Ghi sổ';
+                stepTitle.textContent = `Nhập lý do (${type} - ${person} - ${sign}${formatNum(amount)})`;
+                labelEl.textContent = `Nhap ly do (bỏ trống sẽ tự điền "Khong co ly do"):`;
+                inputEl.type = 'text';
+                inputEl.placeholder = 'Ví dụ: Mua data viettel, 20/11...';
+                nextBtn.textContent = 'Hoàn tất & Ghi sổ';
             }
+        }
+
+        function closeLoanModal() {
+            document.getElementById('loan-flow-modal').classList.add('hidden');
+            document.getElementById('loan-flow-modal').classList.remove('flex');
         }
 
         document.getElementById('btn-trigger-vay').addEventListener('click', () => openLoanFlow('VAY'));
         document.getElementById('btn-trigger-chovay').addEventListener('click', () => openLoanFlow('CHO VAY'));
+        document.getElementById('loan-flow-cancel').addEventListener('click', closeLoanModal);
 
-        const closeLoanModal = () => {
-            document.getElementById('loan-modal').classList.add('hidden');
-            document.getElementById('loan-modal').classList.remove('flex');
-        };
-        document.getElementById('loan-modal-close').addEventListener('click', closeLoanModal);
-        document.getElementById('loan-cancel-btn').addEventListener('click', closeLoanModal);
-
-        document.getElementById('loan-back-btn').addEventListener('click', () => {
-            if (loanFlowState.step > 1) {
-                loanFlowState.step--;
-                updateLoanModalStepUI();
-            }
-        });
-
-        document.getElementById('loan-step-form').addEventListener('submit', async (e) => {
+        document.getElementById('loan-flow-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const { type, step } = loanFlowState;
+            const inputEl = document.getElementById('loan-step-input');
+            const val = inputEl.value.trim();
 
-            if (step === 1) {
-                const person = document.getElementById('loan-person-input').value.trim();
-                if (!person) {
-                    showToast('Tên người không được để trống!', 'error');
-                    document.getElementById('loan-person-input').focus();
+            if (loanFlowState.step === 1) {
+                if (!val) {
+                    closeLoanModal();
                     return;
                 }
-                loanFlowState.person = person;
+                loanFlowState.person = val;
                 loanFlowState.step = 2;
-                updateLoanModalStepUI();
-                setTimeout(() => document.getElementById('loan-amount-input').focus(), 50);
-            } else if (step === 2) {
-                const amt = Math.abs(parseFloat(document.getElementById('loan-amount-input').value));
-                if (isNaN(amt) || amt <= 0) {
-                    showToast('Số tiền không hợp lệ (phải lớn hơn 0)!', 'error');
-                    document.getElementById('loan-amount-input').focus();
+                updateLoanModalUI();
+                inputEl.focus();
+            } else if (loanFlowState.step === 2) {
+                const num = parseFloat(val);
+                if (!val || isNaN(num) || num <= 0) {
+                    showToast('Số tiền không hợp lệ!', 'error');
+                    inputEl.focus();
                     return;
                 }
-                loanFlowState.amount = amt;
+                loanFlowState.amount = Math.abs(num);
                 loanFlowState.step = 3;
-                updateLoanModalStepUI();
-                setTimeout(() => document.getElementById('loan-reason-input').focus(), 50);
-            } else if (step === 3) {
-                let reason = document.getElementById('loan-reason-input').value.trim();
-                if (!reason) reason = 'Không có lý do';
-
+                updateLoanModalUI();
+                inputEl.focus();
+            } else if (loanFlowState.step === 3) {
+                const reason = val === '' ? 'Khong co ly do' : val;
+                const { type, person, amount } = loanFlowState;
                 const isVay = type === 'VAY';
                 const sign = isVay ? '-' : '+';
-                const signedAmount = isVay ? -loanFlowState.amount : loanFlowState.amount;
+                const signedAmount = isVay ? -amount : amount;
                 const ts = getVbaTimestamp();
-                const logText = `[${ts}] ${loanFlowState.person}: ${sign}${formatNum(loanFlowState.amount)} (${reason})`;
+                const logText = `[${ts}] ${getActorPrefix()}${person}: ${sign}${formatNum(amount)} (${reason})`;
 
                 appState.loanLogs.unshift({
                     id: 'll_' + Date.now(),
-                    person: loanFlowState.person,
+                    person,
                     amount: signedAmount,
                     reason,
                     timestamp: ts,
@@ -1272,8 +785,8 @@
 
                 closeLoanModal();
                 renderTabThongKe();
-                await saveStateToFirebase();
-                showToast(`Đã ghi nhận ${type}: ${loanFlowState.person} (${sign}${formatNum(loanFlowState.amount)}k)`);
+                await persistState();
+                showToast(`Đã ghi nhận ${type}: ${person} (${sign}${formatNum(amount)}k)`);
             }
         });
 
@@ -1282,130 +795,112 @@
             if (!ok) return;
             appState.loanLogs = appState.loanLogs.filter(l => l.id !== id);
             renderTabThongKe();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã xóa và cập nhật lại TỔNG.');
         };
 
         // =========================================================================
         // 5. TAB 2 RENDERING & LOGIC ("TÍNH TOÁN")
         // =========================================================================
+        function getMonthlyCost(item) {
+            if (typeof item.manualMonthly === 'number' && !isNaN(item.manualMonthly)) {
+                return item.manualMonthly;
+            }
+            const m = Math.max(1, Number(item.months) || 1);
+            return Math.round((Number(item.price) || 0) / m);
+        }
+
         function renderTabTinhToan() {
+            const tbody = document.getElementById('calc-table-body');
+            tbody.innerHTML = '';
+
             const budget = Number(appState.monthlyBudget) || 2200;
-            let totalCost = 0;
-            let hygieneCost = 0;
-            let nutritionCost = 0;
+            let totalMonthly = 0;
+            let totalRatio = 0;
+            let blueMonthlySum = 0;
+            let nutritionMonthlySum = 0;
 
             appState.calcItems.forEach(item => {
-                const cost = Number(item.monthlyCost) || 0;
-                totalCost += cost;
-                if (item.group === 've_sinh_blue') hygieneCost += cost;
-                if (item.group === 'dinh_duong_blue') nutritionCost += cost;
+                const monthly = getMonthlyCost(item);
+                const ratio = budget > 0 ? (monthly / budget) * 100 : 0;
+
+                totalMonthly += monthly;
+                totalRatio += ratio;
+
+                if (item.group === 'blue') {
+                    blueMonthlySum += monthly;
+                }
+                if (item.name.toLowerCase().includes('trứng') || item.name.toLowerCase().includes('dinh dưỡng')) {
+                    nutritionMonthlySum += monthly;
+                }
+
+                const nameBg = item.group === 'blue'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'bg-lime-500 text-slate-950';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition group';
+                tr.innerHTML = `
+                    <td class="px-3 py-2 border border-slate-300 font-bold text-center ${nameBg}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="w-full text-center">${escapeHtml(item.name)}</span>
+                            <div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 bg-white/80 rounded px-1">
+                                <button onclick="window.openEditCalcModal('${item.id}')" class="text-slate-700 hover:text-black" title="Sửa"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                <button onclick="window.deleteCalcItem('${item.id}')" class="text-rose-600 hover:text-rose-800" title="Xóa"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${formatNum(monthly)}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center font-semibold text-slate-800">${ratio.toFixed(2)}</td>
+                    <td class="px-3 py-2 border border-slate-300 text-left text-slate-800 text-xs">${escapeHtml(item.productName || '')}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${item.price ? formatNum(item.price) : ''}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center font-medium text-slate-800">${item.productName ? `${item.months} tháng` : ''}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center text-xs text-slate-800">${escapeHtml(item.trend || '')}</td>
+                    <td class="px-3 py-2 border border-slate-300 text-left text-xs text-slate-700">${escapeHtml(item.reason || '')}</td>
+                `;
+                tbody.appendChild(tr);
             });
 
-            const totalPct = budget > 0 ? (totalCost / budget) * 100 : 0;
-            const hygienePct = budget > 0 ? (hygieneCost / budget) * 100 : 0;
-            const nutritionPct = budget > 0 ? (nutritionCost / budget) * 100 : 0;
-            const remaining = budget - totalCost;
-            const remainingPct = budget > 0 ? (remaining / budget) * 100 : 0;
+            document.getElementById('calc-total-monthly').textContent = formatNum(totalMonthly);
+            document.getElementById('calc-total-ratio').textContent = totalRatio.toFixed(2);
+            document.getElementById('calc-monthly-budget-display').textContent = formatNum(budget);
 
-            document.getElementById('calc-monthly-budget-display').textContent = `${formatNum(budget)} k`;
-            document.getElementById('calc-total-cost-display').textContent = `${formatNum(totalCost)} k`;
-            document.getElementById('calc-total-pct-display').textContent = `(${totalPct.toFixed(2)}%)`;
-            document.getElementById('calc-hygiene-pct-display').textContent = `${hygienePct.toFixed(2)}%`;
-            document.getElementById('calc-hygiene-sum-display').textContent = `${formatNum(hygieneCost)}k / tháng`;
-            document.getElementById('calc-nutrition-pct-display').textContent = `${nutritionPct.toFixed(2)}%`;
-            document.getElementById('calc-nutrition-sum-display').textContent = `${formatNum(nutritionCost)}k / tháng`;
-            document.getElementById('calc-remaining-display').textContent = `${formatNum(remaining)} k`;
-            document.getElementById('calc-remaining-pct-display').textContent = `${remainingPct.toFixed(2)}% ngân sách`;
-
-            document.getElementById('calc-tfoot-sum').textContent = formatNum(totalCost);
-            document.getElementById('calc-tfoot-pct').textContent = `${totalPct.toFixed(2)}%`;
-
-            const tbody = document.getElementById('calc-tbody');
-            tbody.innerHTML = appState.calcItems.map(item => {
-                const cost = Number(item.monthlyCost) || 0;
-                const pct = budget > 0 ? ((cost / budget) * 100).toFixed(2) : '0.00';
-                const rowColorClass = item.group === 'hang_thang_green'
-                    ? 'bg-lime-400/80 text-slate-950 font-bold'
-                    : 'bg-sky-400/80 text-slate-950 font-bold';
-
-                return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-3.5 border-r border-slate-200 ${rowColorClass}">
-                            ${escapeHtml(item.categoryName)}
-                        </td>
-                        <td class="py-2.5 px-3 text-right font-mono-log font-bold text-slate-900 border-r border-slate-200">
-                            ${formatNum(cost)}
-                        </td>
-                        <td class="py-2.5 px-3 text-right font-mono-log font-semibold text-slate-700 border-r border-slate-200">
-                            ${pct}
-                        </td>
-                        <td class="py-2.5 px-3.5 text-slate-800 border-r border-slate-200">
-                            ${escapeHtml(item.productName || '—')}
-                        </td>
-                        <td class="py-2.5 px-3 text-right font-mono-log font-semibold text-slate-800 border-r border-slate-200">
-                            ${item.price != null && item.price !== '' ? formatNum(item.price) : ''}
-                        </td>
-                        <td class="py-2.5 px-3 text-center text-slate-700 border-r border-slate-200 whitespace-nowrap">
-                            ${item.months ? `${item.months} tháng` : ''}
-                        </td>
-                        <td class="py-2.5 px-3.5 text-slate-800 border-r border-slate-200 bg-amber-50/30 font-medium">
-                            ${escapeHtml(item.trend || '')}
-                        </td>
-                        <td class="py-2.5 px-3.5 text-slate-600 border-r border-slate-200 text-xs leading-relaxed">
-                            ${escapeHtml(item.reason || '')}
-                        </td>
-                        <td class="py-2 px-2 text-center whitespace-nowrap">
-                            <button onclick="openEditCalcModal('${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50" title="Sửa">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                            <button onclick="deleteCalcItem('${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50" title="Xóa">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            const hygienePct = budget > 0 ? ((blueMonthlySum - nutritionMonthlySum) / budget) * 100 : 0;
+            const nutritionPct = budget > 0 ? (nutritionMonthlySum / budget) * 100 : 0;
+            document.getElementById('calc-hygiene-ratio').textContent = hygienePct.toFixed(2);
+            document.getElementById('calc-nutrition-ratio').textContent = nutritionPct.toFixed(2);
         }
-
-        // Auto-calculate monthlyCost = price / months inside modal
-        const calcPriceInput = document.getElementById('calc-price');
-        const calcMonthsInput = document.getElementById('calc-months');
-        const calcMonthlyInput = document.getElementById('calc-monthly-cost');
-
-        function autoCalcMonthlyCost() {
-            const p = parseFloat(calcPriceInput.value);
-            const m = parseFloat(calcMonthsInput.value);
-            if (!isNaN(p) && !isNaN(m) && m > 0) {
-                calcMonthlyInput.value = Math.round(p / m);
-            }
-        }
-        calcPriceInput.addEventListener('input', autoCalcMonthlyCost);
-        calcMonthsInput.addEventListener('input', autoCalcMonthlyCost);
 
         document.getElementById('btn-add-calc-item').addEventListener('click', () => {
-            document.getElementById('calc-modal-title').textContent = 'Thêm Khoản Chi & Sản Phẩm';
-            document.getElementById('calc-edit-id').value = '';
-            document.getElementById('calc-item-form').reset();
-            document.getElementById('calc-item-modal').classList.remove('hidden');
-            document.getElementById('calc-item-modal').classList.add('flex');
+            document.getElementById('calc-modal-title').textContent = 'Thêm khoản chi bắt buộc';
+            document.getElementById('calc-id').value = '';
+            document.getElementById('calc-name').value = '';
+            document.getElementById('calc-group').value = 'green';
+            document.getElementById('calc-product').value = '';
+            document.getElementById('calc-price').value = '';
+            document.getElementById('calc-months').value = '1';
+            document.getElementById('calc-trend').value = '';
+            document.getElementById('calc-reason').value = '';
+            const modal = document.getElementById('calc-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         });
 
         window.openEditCalcModal = function(id) {
             const item = appState.calcItems.find(c => c.id === id);
             if (!item) return;
-            document.getElementById('calc-modal-title').textContent = 'Sửa Khoản Chi & Sản Phẩm';
-            document.getElementById('calc-edit-id').value = item.id;
-            document.getElementById('calc-category-name').value = item.categoryName || '';
-            document.getElementById('calc-group').value = item.group || 'hang_thang_green';
-            document.getElementById('calc-product-name').value = item.productName || '';
-            document.getElementById('calc-price').value = item.price ?? '';
-            document.getElementById('calc-months').value = item.months ?? '';
-            document.getElementById('calc-monthly-cost').value = item.monthlyCost ?? 0;
+            document.getElementById('calc-modal-title').textContent = 'Chỉnh sửa khoản chi';
+            document.getElementById('calc-id').value = item.id;
+            document.getElementById('calc-name').value = item.name;
+            document.getElementById('calc-group').value = item.group || 'green';
+            document.getElementById('calc-product').value = item.productName || '';
+            document.getElementById('calc-price').value = item.price || '';
+            document.getElementById('calc-months').value = item.months || 1;
             document.getElementById('calc-trend').value = item.trend || '';
             document.getElementById('calc-reason').value = item.reason || '';
-            document.getElementById('calc-item-modal').classList.remove('hidden');
-            document.getElementById('calc-item-modal').classList.add('flex');
+            const modal = document.getElementById('calc-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         };
 
         document.getElementById('calc-modal-cancel').addEventListener('click', () => {
@@ -1415,32 +910,39 @@
 
         document.getElementById('calc-item-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const editId = document.getElementById('calc-edit-id').value;
-            const categoryName = document.getElementById('calc-category-name').value.trim();
+            const id = document.getElementById('calc-id').value;
+            const name = document.getElementById('calc-name').value.trim();
             const group = document.getElementById('calc-group').value;
-            const productName = document.getElementById('calc-product-name').value.trim();
-            const priceRaw = document.getElementById('calc-price').value;
-            const monthsRaw = document.getElementById('calc-months').value;
-            const price = priceRaw !== '' ? parseFloat(priceRaw) : null;
-            const months = monthsRaw !== '' ? parseFloat(monthsRaw) : null;
-            const monthlyCost = parseFloat(document.getElementById('calc-monthly-cost').value) || 0;
+            const productName = document.getElementById('calc-product').value.trim();
+            const price = parseFloat(document.getElementById('calc-price').value) || 0;
+            const months = Math.max(1, parseInt(document.getElementById('calc-months').value, 10) || 1);
             const trend = document.getElementById('calc-trend').value.trim();
             const reason = document.getElementById('calc-reason').value.trim();
 
-            if (!categoryName) return;
+            if (!name) return;
 
-            if (editId) {
-                const idx = appState.calcItems.findIndex(c => c.id === editId);
-                if (idx !== -1) {
-                    appState.calcItems[idx] = {
-                        ...appState.calcItems[idx],
-                        categoryName, group, productName, price, months, monthlyCost, trend, reason
-                    };
+            if (id) {
+                const item = appState.calcItems.find(c => c.id === id);
+                if (item) {
+                    item.name = name;
+                    item.group = group;
+                    item.productName = productName;
+                    item.price = price;
+                    item.months = months;
+                    item.trend = trend;
+                    item.reason = reason;
+                    delete item.manualMonthly;
                 }
             } else {
                 appState.calcItems.push({
                     id: 'c_' + Date.now(),
-                    categoryName, group, productName, price, months, monthlyCost, trend, reason,
+                    name,
+                    group,
+                    productName,
+                    price,
+                    months,
+                    trend,
+                    reason,
                     schedule: {}
                 });
             }
@@ -1448,7 +950,7 @@
             document.getElementById('calc-item-modal').classList.add('hidden');
             document.getElementById('calc-item-modal').classList.remove('flex');
             renderAll();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã lưu và cập nhật bảng Tính toán & Bản kê!');
         });
 
@@ -1457,11 +959,10 @@
             if (!ok) return;
             appState.calcItems = appState.calcItems.filter(c => c.id !== id);
             renderAll();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã xóa khoản chi.');
         };
 
-        // Edit Monthly Budget (B17 = 2200)
         document.getElementById('btn-edit-monthly-budget').addEventListener('click', () => {
             const current = appState.monthlyBudget || 2200;
             const container = document.getElementById('calc-monthly-budget-display');
@@ -1478,7 +979,7 @@
                 if (!isNaN(val) && val > 0) {
                     appState.monthlyBudget = val;
                     renderTabTinhToan();
-                    await saveStateToFirebase();
+                    await persistState();
                     showToast(`Đã cập nhật ngân sách tháng thành ${formatNum(val)}k`);
                 }
             };
@@ -1488,36 +989,41 @@
         // 6. TAB 3 RENDERING & LOGIC ("BẢN KÊ")
         // =========================================================================
         function renderTabBanKe() {
-            const tbody = document.getElementById('banke-tbody');
-            const products = appState.calcItems.filter(item => (item.productName || '').trim() !== '');
+            const tbody = document.getElementById('banke-table-body');
+            tbody.innerHTML = '';
 
-            if (products.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-slate-400">Chưa có sản phẩm nào có tên trong bảng Tính toán.</td></tr>`;
-                return;
-            }
+            const products = appState.calcItems.filter(c => c.productName && c.productName.trim() !== '');
+            const monthsArr = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
 
-            tbody.innerHTML = products.map((item, rowIndex) => {
-                const sched = item.schedule || {};
-                const monthCells = Array.from({ length: 12 }, (_, mIdx) => {
-                    const mKey = `m${mIdx + 1}`;
-                    const checked = Boolean(sched[mKey]);
+            products.forEach((item, idx) => {
+                if (!item.schedule) item.schedule = {};
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+
+                const middleCell = idx === 0
+                    ? `<td rowspan="${products.length}" class="bg-emerald-600 text-white font-extrabold text-xs tracking-widest text-center border border-slate-300 w-10 select-none" style="writing-mode: vertical-rl; transform: rotate(180deg);">DANH MỤC</td>`
+                    : '';
+
+                const monthCells = monthsArr.map(mKey => {
+                    const checked = Boolean(item.schedule[mKey]);
                     return `
-                        <td onclick="toggleBanKeMonth('${item.id}', '${mKey}')" class="py-2 px-1 text-center border-l border-slate-200 cursor-pointer transition select-none ${checked ? 'bg-emerald-500 text-white font-black' : 'hover:bg-slate-100 text-slate-300'}" title="Nhấn để đánh dấu Tháng ${mIdx + 1}">
+                        <td onclick="window.toggleBanKeMonth('${item.id}', '${mKey}')"
+                            class="border border-slate-300 text-center cursor-pointer select-none transition ${checked ? 'bg-emerald-100 text-emerald-700 font-bold' : 'hover:bg-amber-50 text-slate-300'}"
+                            title="Bấm để đánh dấu mua sắm ${mKey}">
                             ${checked ? '<i class="fa-solid fa-check text-xs"></i>' : '·'}
                         </td>
                     `;
                 }).join('');
 
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-2.5 px-3.5 font-medium text-slate-900 border-r border-slate-200">${escapeHtml(item.productName)}</td>
-                        <td class="py-2.5 px-3 text-right font-mono-log font-bold text-slate-900 border-r border-slate-200">${item.price != null ? formatNum(item.price) : ''}</td>
-                        <td class="py-2.5 px-3 text-center text-slate-700 border-r border-slate-200 whitespace-nowrap">${item.months ? `${item.months} tháng` : ''}</td>
-                        ${rowIndex === 0 ? `<td rowspan="${products.length}" class="bg-emerald-600 text-slate-950 font-black text-center tracking-widest writing-vertical text-xs select-none border-r border-emerald-700">DANH MỤC</td>` : ''}
-                        ${monthCells}
-                    </tr>
+                tr.innerHTML = `
+                    <td class="px-3 py-2 border border-slate-300 font-medium text-slate-900 text-xs sm:text-sm">${escapeHtml(item.productName)}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center font-bold text-slate-900">${formatNum(item.price)}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center text-slate-800">${item.months} tháng</td>
+                    ${middleCell}
+                    ${monthCells}
                 `;
-            }).join('');
+                tbody.appendChild(tr);
+            });
         }
 
         window.toggleBanKeMonth = async function(calcId, monthKey) {
@@ -1526,82 +1032,112 @@
             if (!item.schedule) item.schedule = {};
             item.schedule[monthKey] = !item.schedule[monthKey];
             renderTabBanKe();
-            await saveStateToFirebase();
+            await persistState();
         };
 
         // =========================================================================
         // 7. TAB 4 RENDERING & LOGIC ("KẾ HOẠCH")
         // =========================================================================
         function renderTabKeHoach() {
-            // 7.1 Running Standards Table (A2:B17)
-            const stdTbody = document.getElementById('running-standards-tbody');
-            stdTbody.innerHTML = `
-                <tr class="bg-slate-950 text-slate-500 text-[11px]">
-                    <td colspan="2" class="py-2.5 px-2">Khởi động / Mục tiêu</td>
-                </tr>
-            ` + RUNNING_STANDARDS.map(row => {
-                const bgClass = row.tier === 'yellow'
-                    ? 'bg-yellow-300 text-slate-950'
-                    : (row.tier === 'amber' ? 'bg-amber-400 text-slate-950' : 'bg-orange-500 text-slate-950');
-                return `
-                    <tr class="${bgClass} border-b border-slate-800/20">
-                        <td class="py-2 px-2 border-r border-slate-800/20">${row.laps}</td>
-                        <td class="py-2 px-2 font-mono-log">${row.time}</td>
-                    </tr>
-                `;
-            }).join('');
+            const stdBody = document.getElementById('running-standards-body');
+            stdBody.innerHTML = '';
 
-            // 7.2 Running Milestones Table (E1:F17)
-            const msTbody = document.getElementById('running-milestones-tbody');
-            msTbody.innerHTML = appState.runningMilestones.map(ms => {
-                const dates = ms.dates || [''];
-                return dates.map((dVal, dIdx) => {
-                    const isDone = (dVal || '').trim() !== '';
-                    return `
-                        <tr class="hover:bg-sky-50/50 transition">
-                            ${dIdx === 0 ? `<td rowspan="${dates.length}" class="py-2 px-2 font-black text-slate-900 border-r border-slate-200 bg-slate-50/60">${escapeHtml(ms.laps)}</td>` : ''}
-                            <td class="py-1.5 px-2">
-                                <div class="flex items-center justify-center gap-1">
-                                    <input type="text" value="${escapeHtml(dVal)}" onchange="updateMilestoneDate('${ms.id}', ${dIdx}, this.value)" placeholder="dd.mm.yy" class="w-20 text-center text-xs font-bold rounded-md px-1.5 py-1 border ${isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-700'} focus:ring-2 focus:ring-sky-500 outline-none">
-                                    <button onclick="quickStampMilestone('${ms.id}', ${dIdx})" class="p-1 rounded text-xs ${isDone ? 'text-emerald-600' : 'text-slate-300 hover:text-sky-600'}" title="Điền nhanh ngày hôm nay (${getTodayShortDate()})">
-                                        <i class="fa-solid fa-circle-check"></i>
+            const blackRow = document.createElement('tr');
+            blackRow.innerHTML = `<td colspan="2" class="bg-black h-12 border border-slate-300"></td>`;
+            stdBody.appendChild(blackRow);
+
+            RUNNING_STANDARDS.forEach(row => {
+                const bg = row.tier === 'yellow'
+                    ? 'bg-yellow-300'
+                    : row.tier === 'amber'
+                        ? 'bg-amber-400'
+                        : 'bg-orange-500';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="${bg} border border-slate-400 py-1.5 font-extrabold text-slate-950">${row.laps}</td>
+                    <td class="${bg} border border-slate-400 py-1.5 font-bold text-slate-950">${row.time}</td>
+                `;
+                stdBody.appendChild(tr);
+            });
+
+            const msBody = document.getElementById('running-milestones-body');
+            msBody.innerHTML = '';
+
+            appState.runningMilestones.forEach(ms => {
+                const subRows = ms.dates.length;
+                ms.dates.forEach((dt, idx) => {
+                    const tr = document.createElement('tr');
+                    const lapsCell = idx === 0
+                        ? `<td rowspan="${subRows}" class="border border-slate-300 font-extrabold text-base text-slate-900 bg-slate-50/70 align-middle">${escapeHtml(ms.laps)}</td>`
+                        : '';
+                    const isDone = dt && dt.trim() !== '';
+                    tr.innerHTML = `
+                        ${lapsCell}
+                        <td class="border border-slate-300 p-1 ${isDone ? 'bg-emerald-50' : ''}">
+                            <div class="flex items-center justify-center gap-1">
+                                <input type="text" value="${escapeHtml(dt)}" placeholder="dd.mm.yy"
+                                    onchange="window.updateMilestoneDate('${ms.id}', ${idx}, this.value)"
+                                    class="w-20 text-center text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 outline-none ${isDone ? 'text-emerald-800' : 'text-slate-600'}">
+                                <button onclick="window.quickStampMilestone('${ms.id}', ${idx})"
+                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700'}"
+                                    title="Đánh dấu ngày hôm nay (${getTodayShortDate()})">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    msBody.appendChild(tr);
+                });
+            });
+
+            const wkBody = document.getElementById('workout-table-body');
+            wkBody.innerHTML = '';
+
+            const pullItems = appState.workouts.filter(w => w.group === 'Kéo');
+            const pushItems = appState.workouts.filter(w => w.group === 'Đẩy');
+
+            const renderWorkoutGroup = (groupLabel, list) => {
+                const totalRows = Math.max(4, list.length);
+                for (let i = 0; i < totalRows; i++) {
+                    const item = list[i];
+                    const tr = document.createElement('tr');
+                    tr.className = 'group hover:bg-slate-50';
+                    const grpCell = i === 0
+                        ? `<td rowspan="${totalRows}" class="border border-slate-300 font-extrabold text-base text-slate-900 bg-slate-50/70 align-middle">${groupLabel}</td>`
+                        : '';
+
+                    if (item) {
+                        tr.innerHTML = `
+                            ${grpCell}
+                            <td class="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900">
+                                <input type="text" value="${escapeHtml(item.name)}"
+                                    onchange="window.updateWorkoutField('${item.id}', 'name', this.value)"
+                                    class="w-full text-center font-semibold bg-transparent outline-none focus:bg-amber-50 rounded">
+                            </td>
+                            <td class="border border-slate-300 px-2 py-1.5 font-bold text-slate-800">
+                                <div class="flex items-center justify-between gap-1">
+                                    <input type="text" value="${escapeHtml(item.spec)}"
+                                        onchange="window.updateWorkoutField('${item.id}', 'spec', this.value)"
+                                        class="w-full text-center font-bold bg-transparent outline-none focus:bg-amber-50 rounded">
+                                    <button onclick="window.deleteWorkout('${item.id}')" class="opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-700 text-[10px] px-1" title="Xóa bài tập">
+                                        <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
                             </td>
-                        </tr>
-                    `;
-                }).join('');
-            }).join('');
+                        `;
+                    } else {
+                        tr.innerHTML = `
+                            ${grpCell}
+                            <td class="border border-slate-300 py-3 text-slate-300 text-xs">—</td>
+                            <td class="border border-slate-300 py-3 text-slate-300 text-xs">—</td>
+                        `;
+                    }
+                    wkBody.appendChild(tr);
+                }
+            };
 
-            // 7.3 Gym Workouts Table (G1:I11)
-            const workoutTbody = document.getElementById('workout-tbody');
-            const groups = ['Kéo', 'Đẩy'];
-            let rowsHtml = '';
-
-            groups.forEach(grp => {
-                const items = appState.workouts.filter(w => w.group === grp);
-                if (items.length === 0) return;
-                items.forEach((w, idx) => {
-                    const grpBg = grp === 'Kéo' ? 'bg-amber-50/70 text-amber-900' : 'bg-sky-50/70 text-sky-900';
-                    rowsHtml += `
-                        <tr class="hover:bg-slate-50 transition">
-                            ${idx === 0 ? `<td rowspan="${items.length}" class="py-3 px-2 font-black text-base border-r border-slate-200 ${grpBg}">${grp}</td>` : ''}
-                            <td class="py-2 px-3 text-left font-bold text-slate-900 border-r border-slate-200">
-                                <input type="text" value="${escapeHtml(w.name)}" onchange="updateWorkoutField('${w.id}', 'name', this.value)" class="w-full bg-transparent font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-amber-400 rounded px-1 py-0.5 outline-none">
-                            </td>
-                            <td class="py-2 px-3 font-mono-log font-bold text-slate-800 border-r border-slate-200">
-                                <input type="text" value="${escapeHtml(w.spec)}" onchange="updateWorkoutField('${w.id}', 'spec', this.value)" class="w-full text-center bg-slate-100/70 focus:bg-white focus:ring-2 focus:ring-amber-400 rounded-lg px-2 py-1 font-bold text-slate-900 outline-none">
-                            </td>
-                            <td class="py-2 px-1.5 text-center">
-                                <button onclick="deleteWorkout('${w.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Xóa bài tập">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            });
-            workoutTbody.innerHTML = rowsHtml;
+            renderWorkoutGroup('Kéo', pullItems);
+            renderWorkoutGroup('Đẩy', pushItems);
         }
 
         window.updateMilestoneDate = async function(msId, dateIdx, newVal) {
@@ -1609,7 +1145,7 @@
             if (!ms) return;
             ms.dates[dateIdx] = newVal.trim();
             renderTabKeHoach();
-            await saveStateToFirebase();
+            await persistState();
             showToast(`Đã cập nhật mốc ${ms.laps}`);
         };
 
@@ -1619,7 +1155,7 @@
             const cur = (ms.dates[dateIdx] || '').trim();
             ms.dates[dateIdx] = cur ? '' : getTodayShortDate();
             renderTabKeHoach();
-            await saveStateToFirebase();
+            await persistState();
             showToast(ms.dates[dateIdx] ? `Đã đánh dấu hoàn thành ${ms.laps} (${ms.dates[dateIdx]})` : `Đã bỏ đánh dấu ${ms.laps}`);
         };
 
@@ -1627,7 +1163,7 @@
             const w = appState.workouts.find(item => item.id === wId);
             if (!w) return;
             w[field] = val.trim();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã cập nhật thông số bài tập!');
         };
 
@@ -1640,7 +1176,7 @@
                 spec: '10x4x12'
             });
             renderTabKeHoach();
-            await saveStateToFirebase();
+            await persistState();
             showToast(`Đã thêm bài tập mới vào nhóm ${grpChoice} (nhấn vào tên để sửa).`);
         });
 
@@ -1649,54 +1185,62 @@
             if (!ok) return;
             appState.workouts = appState.workouts.filter(w => w.id !== wId);
             renderTabKeHoach();
-            await saveStateToFirebase();
+            await persistState();
             showToast('Đã xóa bài tập.');
         };
 
         // =========================================================================
-        // 8. EXPORT & SHARE ACTIONS
+        // 8. EXPORT, IMPORT JSON & SHARE ACTIONS
         // =========================================================================
         document.getElementById('btn-share-link').addEventListener('click', () => {
+            const url = window.location.href;
             const tempInput = document.createElement('input');
-            tempInput.value = window.location.href;
+            tempInput.value = url;
             document.body.appendChild(tempInput);
             tempInput.select();
             try {
                 document.execCommand('copy');
-                showToast('Đã sao chép đường link! Gửi cho bạn bè để cùng xem & nhập trực tuyến.');
+                showToast('Đã sao chép đường link trang web để chia sẻ!');
             } catch (err) {
-                showToast('Không thể sao chép tự động, hãy copy link trên thanh địa chỉ.', 'error');
+                showToast('Hãy sao chép đường dẫn trên thanh địa chỉ trình duyệt.', 'info');
             }
             document.body.removeChild(tempInput);
         });
 
         document.getElementById('btn-export-excel').addEventListener('click', () => {
-            let csvLines = ['\uFEFF=== TAB THONG KE: QUY & MUC TIEU ==='];
-            csvLines.push('Muc quy,Hien co (k),Muc tieu');
-            appState.funds.forEach(f => csvLines.push(`"${f.name}",${f.balance},"${f.target}"`));
-
-            csvLines.push('\n=== LICH SU QUY ===');
-            appState.fundLogs.forEach(l => csvLines.push(`"${l.text.replace(/"/g, '""')}"`));
-
-            csvLines.push('\n=== LICH SU VAY / CHO VAY ===');
-            appState.loanLogs.forEach(l => csvLines.push(`"${l.text.replace(/"/g, '""')}"`));
-
-            csvLines.push('\n=== TAB TINH TOAN: CHI PHI BAT BUOC ===');
-            csvLines.push('Khoan chi,So tien (k)/30 ngay,Ten san pham,Gia tinh toan (k),Thoi gian (thang),Xu huong,Ly do');
+            let csv = '\uFEFF';
+            csv += '=== SHEET 1: THONG KE QUY (DON VI: NGHIN DONG) ===\n';
+            csv += 'Muc quy,So du hien tai,Muc tieu\n';
+            appState.funds.forEach(f => {
+                csv += `"${f.name}",${f.balance},"${f.target || ''}"\n`;
+            });
+            csv += '\n=== LICH SU QUY ===\n';
+            appState.fundLogs.forEach(l => {
+                csv += `"${l.text.replace(/"/g, '""')}"\n`;
+            });
+            csv += '\n=== LICH SU VAY / CHO VAY ===\n';
+            appState.loanLogs.forEach(l => {
+                csv += `"${l.text.replace(/"/g, '""')}"\n`;
+            });
+            csv += '\n=== SHEET 2: TINH TOAN CHI PHI HANG THANG ===\n';
+            csv += 'Khoan chi bat buoc,So tien (k)/30 ngay,Ti le (%),Ten san pham,Gia tinh toan,Thoi gian (thang),Xu huong,Ly do\n';
+            const budget = Number(appState.monthlyBudget) || 2200;
             appState.calcItems.forEach(c => {
-                csvLines.push(`"${c.categoryName}",${c.monthlyCost},"${(c.productName || '').replace(/"/g, '""')}",${c.price ?? ''},${c.months ?? ''},"${(c.trend || '').replace(/"/g, '""')}","${(c.reason || '').replace(/"/g, '""')}"`);
+                const mCost = getMonthlyCost(c);
+                const ratio = ((mCost / budget) * 100).toFixed(2);
+                csv += `"${c.name}",${mCost},${ratio},"${(c.productName || '').replace(/"/g, '""')}",${c.price || 0},${c.months || 1},"${(c.trend || '').replace(/"/g, '""')}","${(c.reason || '').replace(/"/g, '""')}"\n`;
             });
 
-            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Paying_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `Paying_Export_${getTodayShortDate()}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Đã xuất file Excel (CSV) thành công!');
+            showToast('Đã xuất file CSV thành công!');
         });
 
         document.getElementById('btn-export-json').addEventListener('click', () => {
@@ -1704,12 +1248,32 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Paying_State_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `Paying_Backup_${getTodayShortDate()}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast('Đã tải xuống bản sao lưu JSON!');
+        });
+
+        document.getElementById('import-json-file').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const imported = JSON.parse(String(ev.target.result || ''));
+                    applyStateData(imported);
+                    renderAll();
+                    await persistState();
+                    showToast('Đã nạp dữ liệu từ file JSON thành công!');
+                } catch (err) {
+                    showToast('File JSON không hợp lệ: ' + err.message, 'error');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
         });
 
         function renderAll() {
@@ -1720,77 +1284,227 @@
         }
 
         // =========================================================================
-        // 9. FIREBASE INITIALIZATION & REAL-TIME SYNC
+        // 9. FIREBASE REALTIME DATABASE CONNECTION & CONFIG MODAL
         // =========================================================================
-        async function initFirebaseSync() {
+        // 9. SUPABASE REALTIME CONNECTION & CONFIG MODAL
+        // =========================================================================
+        function updateSyncStatusUI(mode, detailText = '') {
             const pill = document.getElementById('sync-status-pill');
             const footerInfo = document.getElementById('footer-session-info');
 
-            // Render initial data immediately so UI feels instant
-            renderAll();
-
-            const appId = typeof __app_id !== 'undefined' ? __app_id : 'paying-xlsm-online';
-            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-            if (!firebaseConfig) {
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Chế độ Offline';
-                return;
-            }
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                db = getFirestore(app);
-
-                // RULE 3: Authenticate before setting up Firestore listeners
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, async (user) => {
-                    if (!user) return;
-                    currentUser = user;
-
-                    pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                    pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Trực tuyến (Đã đồng bộ)';
-                    footerInfo.textContent = `Phiên đồng bộ: ${user.uid}`;
-
-                    // RULE 1: Strict public data path for multi-user collaboration
-                    sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'paying_workbook', 'main_state');
-
-                    onSnapshot(sharedDocRef, async (docSnap) => {
-                        if (docSnap.exists()) {
-                            const remote = docSnap.data();
-                            appState = {
-                                funds: Array.isArray(remote.funds) ? remote.funds : DEFAULT_STATE.funds,
-                                fundLogs: Array.isArray(remote.fundLogs) ? remote.fundLogs : DEFAULT_STATE.fundLogs,
-                                loanLogs: Array.isArray(remote.loanLogs) ? remote.loanLogs : DEFAULT_STATE.loanLogs,
-                                monthlyBudget: remote.monthlyBudget ?? DEFAULT_STATE.monthlyBudget,
-                                calcItems: Array.isArray(remote.calcItems) ? remote.calcItems : DEFAULT_STATE.calcItems,
-                                runningMilestones: Array.isArray(remote.runningMilestones) ? remote.runningMilestones : DEFAULT_STATE.runningMilestones,
-                                workouts: Array.isArray(remote.workouts) ? remote.workouts : DEFAULT_STATE.workouts
-                            };
-                            renderAll();
-                        } else {
-                            // First time opening: seed Firestore with exact data from Paying.xlsm
-                            await saveStateToFirebase();
-                        }
-                    }, (error) => {
-                        console.error('Firestore listener error:', error);
-                        showToast('Mất kết nối đồng bộ máy chủ.', 'error');
-                    });
-                });
-            } catch (err) {
-                console.error('Firebase init failed:', err);
-                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Lỗi kết nối';
+            if (mode === 'online') {
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Đang đồng bộ Supabase';
+                footerInfo.textContent = detailText || `Supabase Realtime • Phòng: ${activeRoomId}`;
+            } else if (mode === 'connecting') {
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Đang kết nối Supabase...';
+                footerInfo.textContent = detailText || 'Đang tải dữ liệu từ Supabase...';
+            } else {
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300 border border-slate-600';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Chế độ cục bộ dự phòng';
+                footerInfo.textContent = detailText || 'Đang lưu cục bộ trên trình duyệt';
             }
         }
 
-        window.addEventListener('load', initFirebaseSync);
+        async function disconnectSupabase(markOffline = false) {
+            if (supabaseChannel && supabaseClient) {
+                try {
+                    await supabaseClient.removeChannel(supabaseChannel);
+                } catch (_) {}
+            }
+            supabaseChannel = null;
+            supabaseClient = null;
+            if (markOffline) {
+                localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ disabled: true }));
+            }
+            updateSyncStatusUI('local');
+        }
+
+        async function connectSupabase(cfg) {
+            const url = (cfg.url || '').trim().replace(/\/+$/, '');
+            const key = (cfg.key || '').trim();
+            const roomId = ((cfg.roomId || DEFAULT_SUPABASE_CONFIG.roomId).trim() || DEFAULT_SUPABASE_CONFIG.roomId).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            if (!url || !key) {
+                showToast('Vui lòng nhập đủ Project URL và Publishable Key!', 'error');
+                return;
+            }
+
+            await disconnectSupabase(false);
+            activeRoomId = roomId;
+            updateSyncStatusUI('connecting', `Phòng: ${roomId}`);
+
+            try {
+                supabaseClient = createClient(url, key);
+
+                // 1. Fetch initial state for this room
+                const { data: existingRow, error: fetchError } = await supabaseClient
+                    .from('paying_rooms')
+                    .select('state')
+                    .eq('room_id', roomId)
+                    .maybeSingle();
+
+                if (fetchError) throw fetchError;
+
+                if (existingRow && existingRow.state) {
+                    isApplyingRemoteState = true;
+                    try {
+                        applyStateData(existingRow.state);
+                        saveLocalState();
+                        renderAll();
+                    } finally {
+                        isApplyingRemoteState = false;
+                    }
+                } else {
+                    const initialPayload = {
+                        ...appState,
+                        updatedAt: Date.now(),
+                        updatedBy: (document.getElementById('actor-name-input')?.value || '').trim() || 'Khởi tạo'
+                    };
+                    const { error: insertError } = await supabaseClient
+                        .from('paying_rooms')
+                        .upsert(
+                            {
+                                room_id: roomId,
+                                state: initialPayload,
+                                updated_at: new Date().toISOString()
+                            },
+                            { onConflict: 'room_id' }
+                        );
+                    if (insertError) throw insertError;
+                }
+
+                // 2. Subscribe to realtime changes on paying_rooms for this roomId
+                supabaseChannel = supabaseClient
+                    .channel(`paying_room_${roomId}`)
+                    .on(
+                        'postgres_changes',
+                        {
+                            event: '*',
+                            schema: 'public',
+                            table: 'paying_rooms',
+                            filter: `room_id=eq.${roomId}`
+                        },
+                        (payload) => {
+                            const nextState = payload?.new?.state;
+                            if (!nextState) return;
+                            isApplyingRemoteState = true;
+                            try {
+                                applyStateData(nextState);
+                                saveLocalState();
+                                renderAll();
+                            } finally {
+                                isApplyingRemoteState = false;
+                            }
+                        }
+                    )
+                    .subscribe((status) => {
+                        if (status === 'SUBSCRIBED') {
+                            updateSyncStatusUI('online', `Supabase Online • Phòng: ${roomId}`);
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                            updateSyncStatusUI('online', `Supabase (Đã lưu DB) • Phòng: ${roomId}`);
+                        }
+                    });
+
+                localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ url, key, roomId, disabled: false }));
+                updateSyncStatusUI('online', `Supabase Online • Phòng: ${roomId}`);
+            } catch (err) {
+                console.error('Supabase init failed:', err);
+                supabaseClient = null;
+                updateSyncStatusUI('local', 'Lỗi kết nối Supabase — đang dùng dữ liệu cục bộ');
+                showToast('Không thể kết nối Supabase: ' + (err.message || err), 'error');
+            }
+        }
+
+        function initApp() {
+            const actorInput = document.getElementById('actor-name-input');
+            try {
+                const savedActor = localStorage.getItem(ACTOR_NAME_STORAGE_KEY);
+                if (savedActor) actorInput.value = savedActor;
+            } catch (_) {}
+            actorInput.addEventListener('input', () => {
+                try {
+                    localStorage.setItem(ACTOR_NAME_STORAGE_KEY, actorInput.value.trim());
+                } catch (_) {}
+            });
+
+            loadLocalState();
+            renderAll();
+
+            // Support optional ?room=xyz query parameter for sharing specific rooms
+            const urlParams = new URLSearchParams(window.location.search);
+            const queryRoom = urlParams.get('room');
+
+            const dbModal = document.getElementById('db-config-modal');
+            const openDbModal = () => {
+                let currentCfg = { ...DEFAULT_SUPABASE_CONFIG };
+                try {
+                    const saved = JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE_KEY) || '{}');
+                    if (saved.url) currentCfg.url = saved.url;
+                    if (saved.key) currentCfg.key = saved.key;
+                    if (saved.roomId) currentCfg.roomId = saved.roomId;
+                } catch (_) {}
+                if (queryRoom) currentCfg.roomId = queryRoom;
+
+                document.getElementById('sb-url').value = currentCfg.url;
+                document.getElementById('sb-anon-key').value = currentCfg.key;
+                document.getElementById('sb-room-id').value = currentCfg.roomId;
+
+                dbModal.classList.remove('hidden');
+                dbModal.classList.add('flex');
+            };
+            const closeDbModal = () => {
+                dbModal.classList.add('hidden');
+                dbModal.classList.remove('flex');
+            };
+
+            document.getElementById('btn-open-db-config').addEventListener('click', openDbModal);
+            document.getElementById('db-config-close').addEventListener('click', closeDbModal);
+            document.getElementById('db-config-cancel').addEventListener('click', closeDbModal);
+
+            document.getElementById('db-config-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const cfg = {
+                    url: document.getElementById('sb-url').value,
+                    key: document.getElementById('sb-anon-key').value,
+                    roomId: document.getElementById('sb-room-id').value || DEFAULT_SUPABASE_CONFIG.roomId
+                };
+                closeDbModal();
+                await connectSupabase(cfg);
+            });
+
+            document.getElementById('btn-disconnect-online').addEventListener('click', async () => {
+                await disconnectSupabase(true);
+                closeDbModal();
+                showToast('Đã ngắt kết nối online, chuyển sang chế độ cục bộ dự phòng.', 'info');
+            });
+
+            // Auto-connect to preconfigured Supabase project on startup
+            let bootCfg = { ...DEFAULT_SUPABASE_CONFIG };
+            let isManuallyDisabled = false;
+            try {
+                const savedCfg = JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE_KEY) || 'null');
+                if (savedCfg) {
+                    if (savedCfg.disabled) isManuallyDisabled = true;
+                    if (savedCfg.url) bootCfg.url = savedCfg.url;
+                    if (savedCfg.key) bootCfg.key = savedCfg.key;
+                    if (savedCfg.roomId) bootCfg.roomId = savedCfg.roomId;
+                }
+            } catch (_) {}
+            if (queryRoom) {
+                bootCfg.roomId = queryRoom;
+                isManuallyDisabled = false;
+            }
+
+            if (!isManuallyDisabled) {
+                connectSupabase(bootCfg);
+            } else {
+                updateSyncStatusUI('local');
+            }
+        }
+
+        window.addEventListener('load', initApp);
     </script>
 </body>
 </html>
