@@ -358,6 +358,42 @@
         <!-- TAB 1: THỐNG KÊ (Quỹ & Mục tiêu + VAY / CHO VAY + Terminal Logs)      -->
         <!-- ===================================================================== -->
         <section id="tab-thong-ke" class="tab-panel space-y-6">
+            <!-- Tổng hợp Tài sản ròng (Tổng Quỹ + Tổng Vay/Cho vay) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tổng quỹ hiện có</span>
+                        <div id="stat-total-funds" class="text-xl sm:text-2xl font-black font-mono-log text-slate-900 mt-0.5">-260 k</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Cộng các mục quỹ (B2:B4)</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-vault text-lg"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tổng Vay / Cho vay (H16)</span>
+                        <div id="stat-total-loans" class="text-xl sm:text-2xl font-black font-mono-log text-rose-600 mt-0.5">-570 k</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Dương: Cho vay • Âm: Đang vay</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Tổng tài sản ròng</span>
+                        <div id="stat-net-worth" class="text-xl sm:text-2xl font-black font-mono-log text-rose-400 mt-0.5">-830 k</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">= Tổng quỹ + Tổng Vay/Cho vay</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-scale-balanced text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
                 <!-- LEFT AREA (Cols A:E): Bảng Quỹ & Mục tiêu + LỊCH SỬ QUỸ -->
@@ -1056,6 +1092,28 @@
             const totalEl = document.getElementById('loan-total-display');
             totalEl.textContent = formatNum(totalLoan);
             totalEl.className = `text-xl sm:text-2xl font-black font-mono-log ${totalLoan < 0 ? 'text-rose-900' : 'text-slate-950'}`;
+
+            // Calculate & render Top Net Worth Summary Cards (Tổng quỹ, Tổng vay/cho vay, Tổng tài sản ròng)
+            const totalFunds = appState.funds.reduce((acc, item) => acc + (Number(item.balance) || 0), 0);
+            const netWorth = totalFunds + totalLoan;
+
+            const statFundsEl = document.getElementById('stat-total-funds');
+            if (statFundsEl) {
+                statFundsEl.textContent = `${formatNum(totalFunds)} k`;
+                statFundsEl.className = `text-xl sm:text-2xl font-black font-mono-log mt-0.5 ${totalFunds < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+            }
+
+            const statLoansEl = document.getElementById('stat-total-loans');
+            if (statLoansEl) {
+                statLoansEl.textContent = `${totalLoan > 0 ? '+' : ''}${formatNum(totalLoan)} k`;
+                statLoansEl.className = `text-xl sm:text-2xl font-black font-mono-log mt-0.5 ${totalLoan < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+            }
+
+            const statNetEl = document.getElementById('stat-net-worth');
+            if (statNetEl) {
+                statNetEl.textContent = `${netWorth > 0 ? '+' : ''}${formatNum(netWorth)} k`;
+                statNetEl.className = `text-xl sm:text-2xl font-black font-mono-log mt-0.5 ${netWorth < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+            }
 
             // Group debt by person
             const personMap = {};
